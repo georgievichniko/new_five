@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "build:single": "node scripts/build-single.mjs"
   },
   "devDependencies": {
     "esbuild": "^0.24.0",

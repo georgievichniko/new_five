@@ -29,5 +29,9 @@
   "player_o": "Player O",
   "loading": "Loading…",
   "close": "Close",
-  "controls_hint_mouse": "Drag to move the board, scroll to zoom, click a cell to place your symbol"
+  "controls_hint_mouse": "Drag to move the board, scroll to zoom, click a cell to place your symbol",
+  "play": "Play",
+  "theme_neon": "Neon",
+  "theme_zen": "Zen",
+  "theme_notebook": "Notebook"
 }

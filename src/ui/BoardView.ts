@@ -169,6 +169,13 @@ export class BoardView {
     this.drawAim();
   }
  
+  setTheme(theme: Theme): void {
+    this.assertAlive();
+    this.theme = theme;
+    this.dirty = true;
+    this.render();
+  }
+
   setInputEnabled(on: boolean): void {
     this.assertAlive();
     this.inputEnabled = on;
