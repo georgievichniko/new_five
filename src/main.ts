@@ -2,7 +2,7 @@ import { chooseMove, GameState } from './core';
 import { TurnController } from './game/TurnController';
 import ru from './i18n/ru.json';
 import en from './i18n/en.json';
-import { AppUI, type Theme as AppTheme } from './ui/AppUI';
+import { AppUI, type Difficulty, type Theme as AppTheme } from './ui/AppUI';
 import { BoardView } from './ui/BoardView';
 import type { Theme as BoardTheme } from './ui/Theme';
 import appHtml from './ui/app.html';
@@ -15,6 +15,12 @@ root.innerHTML = appHtml;
 const appRoot = root.querySelector<HTMLElement>('.app-ui') as HTMLElement;
 
 const game = new GameState();
+const DIFFICULTIES: Difficulty[] = ['easy', 'medium', 'hard'];
+let difficulty: Difficulty = 'medium'; // по умолчанию — средняя (решение в DECISIONS)
+try {
+  const saved = localStorage.getItem('five.difficulty') as Difficulty | null;
+  if (saved && DIFFICULTIES.includes(saved)) difficulty = saved;
+} catch { /* хранилище может быть недоступно */ }
 let board: BoardView | null = null;
 let ui: AppUI;
 
@@ -35,7 +41,7 @@ function boardTheme(): BoardTheme {
 }
 
 const turns = new TurnController(game, {
-  choose: (g, player) => chooseMove(g.board, player),
+  choose: (g, player) => chooseMove(g.board, player, { level: difficulty }),
   delayMs: () => 1000 + Math.random() * 2000,
   setTimer: (fn, ms) => window.setTimeout(fn, ms),
   clearTimer: (h) => window.clearTimeout(h as number),
@@ -70,6 +76,10 @@ ui = new AppUI(
       startGame();
     },
     onNewGame: startGame,
+    onDifficultyChange: (level: Difficulty) => {
+      difficulty = level;
+      try { localStorage.setItem('five.difficulty', level); } catch { /* ignore */ }
+    },
     onSoundChange: () => {}, // звуков пока нет (задание E)
     onThemeChange: (t: AppTheme) => {
       void t;
@@ -85,5 +95,6 @@ appRoot.querySelector<HTMLElement>('.controls-hint:not(.controls-hint--mouse)')?
 appRoot.querySelector<HTMLElement>('.controls-hint--mouse')?.toggleAttribute('hidden', !fine);
 
 ui.setTheme('neon');
+ui.setDifficulty(difficulty);
 ui.showScreen('menu');
 (window as unknown as { __game: unknown }).__game = { game, turns };

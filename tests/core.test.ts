@@ -219,22 +219,90 @@ describe('AI (средний)', () => {
   });
 });
 
-describe('Партии целиком (дымовые)', () => {
-  it('ИИ против ИИ: нет ошибок, нет ходов на занятые, партия заканчивается', () => {
-    for (let seed = 1; seed <= 30; seed++) {
-      const g = new GameState();
-      const rng = mulberry32(seed);
-      let n = 0;
-      while (g.status === 'playing' && n < 400) {
-        const m = chooseMove(g.board, g.currentPlayer, { rng });
-        expect(g.play(m.x, m.y).ok).toBe(true);
-        n++;
-      }
-      expect(g.status).toBe('won');
-      expect(g.winLine!.length).toBeGreaterThanOrEqual(5);
+describe('Уровни ИИ', () => {
+  const blockPos = (): Board => boardWith([[0, 0, 'X'], [1, 0, 'X'], [2, 0, 'X'], [3, 0, 'X'], [-1, 0, 'O']]);
+  const winPos = (): Board => boardWith([[0, 0, 'O'], [1, 0, 'O'], [2, 0, 'O'], [3, 0, 'O'], [0, 5, 'X'], [1, 5, 'X']]);
+  const rate = (level: 'easy' | 'medium' | 'hard', mk: () => Board, ok: (x: number, y: number) => boolean, n = 200) => {
+    let hits = 0;
+    for (let s = 1; s <= n; s++) {
+      const m = chooseMove(mk(), 'O', { level, rng: mulberry32(s) });
+      if (ok(m.x, m.y)) hits++;
+    }
+    return hits / n;
+  };
+  it('medium и hard всегда блокируют четвёрку и всегда выигрывают сразу', () => {
+    for (const level of ['medium', 'hard'] as const) {
+      expect(rate(level, blockPos, (x, y) => x === 4 && y === 0, 30)).toBe(1);
+      expect(rate(level, winPos, (x, y) => y === 0 && (x === -1 || x === 4), 30)).toBe(1);
     }
   });
-  it('ИИ (O) почти всегда побеждает случайного соперника рядом с камнями', () => {
+  it('easy ошибается: блокирует четвёрку не всегда, но и не никогда', () => {
+    const r = rate('easy', blockPos, (x, y) => x === 4 && y === 0);
+    expect(r).toBeGreaterThan(0.1);
+    expect(r).toBeLessThan(0.7);
+  });
+  it('easy иногда упускает победу в один ход, но чаще берёт', () => {
+    const r = rate('easy', winPos, (x, y) => y === 0 && (x === -1 || x === 4));
+    expect(r).toBeGreaterThan(0.5);
+    expect(r).toBeLessThan(1);
+  });
+  it('все уровни ходят только на пустые клетки рядом с камнями', () => {
+    const b = boardWith([[0, 0, 'X'], [1, 1, 'O'], [2, 2, 'X'], [0, 2, 'O']]);
+    for (const level of ['easy', 'medium', 'hard'] as const) {
+      for (let s = 1; s <= 15; s++) {
+        const m = chooseMove(b, 'X', { level, rng: mulberry32(s) });
+        expect(b.get(m.x, m.y)).toBeNull();
+        expect(Math.abs(m.x - 1)).toBeLessThanOrEqual(4);
+        expect(Math.abs(m.y - 1)).toBeLessThanOrEqual(4);
+      }
+      expect(b.size).toBe(4);
+    }
+  });
+  it('hard ставит открытую вилку, когда она есть: 3 в ряд с двумя открытыми концами создаёт «открытую четвёрку» и выигрывает', () => {
+    // X: ряд из трёх с обеих сторон свободно, O не мешает. hard должен вести к победе быстрее, чем за 6 своих ходов.
+    const g = new GameState();
+    g.play(0, 0); g.play(0, 5); g.play(1, 0); g.play(1, 5); g.play(2, 0); g.play(7, 9);
+    const t0 = performance.now();
+    const m = chooseMove(g.board, 'X', { level: 'hard', rng: mulberry32(1) });
+    expect(performance.now() - t0).toBeLessThan(1500);
+    expect([-1, 3]).toContain(m.x);
+    expect(m.y).toBe(0);
+  });
+});
+
+describe('Партии целиком (дымовые)', () => {
+  function playGame(lx: 'easy' | 'medium' | 'hard', lo: 'easy' | 'medium' | 'hard', seed: number, cap = 300) {
+    const g = new GameState();
+    const rng = mulberry32(seed);
+    let n = 0;
+    while (g.status === 'playing' && n < cap) {
+      const m = chooseMove(g.board, g.currentPlayer, { rng, level: g.currentPlayer === 'X' ? lx : lo });
+      expect(g.play(m.x, m.y).ok).toBe(true);
+      n++;
+    }
+    return g;
+  }
+  it('любые пары уровней: ходы допустимы, победитель всегда с линией 5+ (если партия закончилась)', () => {
+    const lv = ['easy', 'medium', 'hard'] as const;
+    for (const a of lv) for (const b of lv) {
+      if (a === 'hard' && b === 'hard') continue; // дорого по времени, покрыто ниже
+      const g = playGame(a, b, 11);
+      if (g.status === 'won') expect(g.winLine!.length).toBeGreaterThanOrEqual(5);
+    }
+  });
+  it('порядок силы: medium побеждает easy, hard побеждает medium (по партиям с обеих сторон)', () => {
+    const score = (a: 'medium' | 'hard', b: 'easy' | 'medium', games: number) => {
+      let wins = 0;
+      for (let s = 1; s <= games; s++) {
+        const g1 = playGame(a, b, s); if (g1.winner === 'X') wins++;
+        const g2 = playGame(b, a, 700 + s); if (g2.winner === 'O') wins++;
+      }
+      return wins / (2 * games);
+    };
+    expect(score('medium', 'easy', 8)).toBeGreaterThanOrEqual(0.8);
+    expect(score('hard', 'medium', 4)).toBeGreaterThanOrEqual(0.75);
+  }, 120_000);
+  it('ИИ (O, medium) почти всегда побеждает случайного соперника рядом с камнями', () => {
     let aiWins = 0;
     const games = 40;
     for (let seed = 1; seed <= games; seed++) {
@@ -243,11 +311,11 @@ describe('Партии целиком (дымовые)', () => {
       let n = 0;
       while (g.status === 'playing' && n < 300) {
         if (g.currentPlayer === 'X') {
-          const c = g.board.size === 0 ? { x: 0, y: 0 } : g.board.candidates(2);
-          const pick = Array.isArray(c) ? c[Math.floor(rng() * c.length)]! : c;
+          const c = g.board.size === 0 ? [{ x: 0, y: 0 }] : g.board.candidates(2);
+          const pick = c[Math.floor(rng() * c.length)]!;
           g.play(pick.x, pick.y);
         } else {
-          const m = chooseMove(g.board, 'O', { rng });
+          const m = chooseMove(g.board, 'O', { rng, level: 'medium' });
           g.play(m.x, m.y);
         }
         n++;

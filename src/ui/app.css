@@ -370,3 +370,35 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Выбор сложности в меню (добавлено Claude, задача «3 уровня сложности») */
+.app-ui .difficulty {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.app-ui .difficulty-label {
+  margin: 0;
+  font-size: 0.9rem;
+  opacity: 0.75;
+  text-align: center;
+}
+
+.app-ui .difficulty-options {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.app-ui .ui-button--choice {
+  padding-inline: 6px;
+  font-size: 0.95rem;
+}
+
+.app-ui .ui-button--choice[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--bg);
+  border-color: var(--accent);
+  font-weight: 700;
+}

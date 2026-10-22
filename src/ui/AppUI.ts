@@ -1,6 +1,7 @@
 
 export type Screen = 'menu' | 'game';
 export type Theme = 'neon' | 'zen' | 'notebook';
+export type Difficulty = 'easy' | 'medium' | 'hard';
 export type StatusKey = 'your_turn' | 'computer_thinking';
 
 export interface AppUIHandlers {
@@ -8,6 +9,7 @@ export interface AppUIHandlers {
   onNewGame(): void;
   onSoundChange(on: boolean): void;
   onThemeChange(theme: Theme): void;
+  onDifficultyChange(level: Difficulty): void;
 }
 
 type ModalName = 'result' | 'settings';
@@ -167,6 +169,14 @@ export class AppUI {
     this.themeSelect.value = theme;
   }
 
+  setDifficulty(level: Difficulty): void {
+    if (this.destroyed) return;
+
+    this.root.querySelectorAll<HTMLElement>('[data-action="set-difficulty"]').forEach((button) => {
+      button.setAttribute('aria-pressed', String(button.dataset.level === level));
+    });
+  }
+
   setSound(on: boolean): void {
     if (this.destroyed) return;
 
@@ -201,6 +211,16 @@ export class AppUI {
         this.showScreen('game');
         this.handlers.onPlay();
         break;
+
+      case 'set-difficulty': {
+        const level = button.dataset.level;
+
+        if (level === 'easy' || level === 'medium' || level === 'hard') {
+          this.setDifficulty(level);
+          this.handlers.onDifficultyChange(level);
+        }
+        break;
+      }
 
       case 'new-game':
         this.handlers.onNewGame();

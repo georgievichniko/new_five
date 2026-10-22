@@ -3,6 +3,14 @@
   <section class="screen screen--menu" data-screen="menu" hidden>
     <div class="menu-panel">
       <div class="game-mark" aria-hidden="true">5</div>
+      <div class="difficulty" role="group" aria-labelledby="difficulty-label">
+        <p class="difficulty-label" id="difficulty-label" data-i18n="difficulty"></p>
+        <div class="difficulty-options">
+          <button class="ui-button ui-button--choice" type="button" data-action="set-difficulty" data-level="easy" aria-pressed="false" data-i18n="difficulty_easy"></button>
+          <button class="ui-button ui-button--choice" type="button" data-action="set-difficulty" data-level="medium" aria-pressed="true" data-i18n="difficulty_medium"></button>
+          <button class="ui-button ui-button--choice" type="button" data-action="set-difficulty" data-level="hard" aria-pressed="false" data-i18n="difficulty_hard"></button>
+        </div>
+      </div>
       <nav class="menu-actions" aria-label="" data-i18n-aria="settings">
         <button class="ui-button ui-button--primary" type="button" data-action="play" data-i18n="play"></button>
         <button class="ui-button" type="button" data-action="open-settings" data-i18n="settings"></button>
