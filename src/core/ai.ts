@@ -32,7 +32,7 @@ const DEFENCE_FACTOR = 0.95;
  */
 export function chooseMove(board: Board, me: Player, options: AiOptions = {}): Cell {
   const rng = options.rng ?? Math.random;
-  const radius = options.radius ?? 2;
+  const radius = sanitizeRadius(options.radius);
   const level = options.level ?? 'medium';
   if (board.size === 0) return { x: 0, y: 0 };
 
@@ -48,7 +48,7 @@ export function chooseMove(board: Board, me: Player, options: AiOptions = {}): C
         : attack.score + defence.score * DEFENCE_FACTOR;
     scored.push({ c, score, win: attack.five, block: defence.five });
   }
-  if (scored.length === 0) return { x: 0, y: 0 };
+  if (scored.length === 0) return freeCellNearOrigin(board);
   scored.sort((a, b) => b.score - a.score);
   const pick = <T,>(arr: T[]): T => arr[Math.min(arr.length - 1, Math.floor(rng() * arr.length))] as T;
 
@@ -120,7 +120,7 @@ function searchBest(board: Board, me: Player, roots: Cell[], rng: Rng): Cell {
   let bestScore = -Infinity;
   let best: Cell[] = [];
   for (const c of roots) {
-    board.place(c.x, c.y, me);
+    if (!board.place(c.x, c.y, me)) continue; // клетка недопустима — ничего не откатываем
     const won = findWinLine(board, c.x, c.y) !== null;
     const score = won ? TERMINAL : -negamax(board, opp, me, SEARCH_DEPTH - 1, -Infinity, Infinity, rng);
     board.undo();
@@ -131,7 +131,7 @@ function searchBest(board: Board, me: Player, roots: Cell[], rng: Rng): Cell {
       best.push(c);
     }
   }
-  if (best.length === 0) return roots[0] ?? { x: 0, y: 0 };
+  if (best.length === 0) return roots.find((c) => board.get(c.x, c.y) === null) ?? freeCellNearOrigin(board);
   return best[Math.min(best.length - 1, Math.floor(rng() * best.length))] as Cell;
 }
 
@@ -150,7 +150,7 @@ function negamax(board: Board, toMove: Player, me: Player, depth: number, alpha:
     .slice(0, SEARCH_BREADTH - depth);
   let best = -Infinity;
   for (const { c } of ranked) {
-    board.place(c.x, c.y, toMove);
+    if (!board.place(c.x, c.y, toMove)) continue; // клетка недопустима — ничего не откатываем
     const won = findWinLine(board, c.x, c.y) !== null;
     const v = won ? TERMINAL + depth : -negamax(board, other, me, depth - 1, -beta, -alpha, rng);
     board.undo();
@@ -188,4 +188,20 @@ function staticEval(board: Board, toMove: Player): number {
     }
   }
   return total;
+}
+
+/** Радиус поиска кандидатов: целое 1..6, иначе по умолчанию 2 (защита от некорректных опций). */
+function sanitizeRadius(r: number | undefined): number {
+  return typeof r === 'number' && Number.isInteger(r) && r >= 1 && r <= 6 ? r : 2;
+}
+
+/** Запасной вариант: ближайшая к (0,0) свободная клетка. Гарантированно свободна. */
+function freeCellNearOrigin(board: Board): Cell {
+  for (let r = 0; ; r++) {
+    for (let dx = -r; dx <= r; dx++) {
+      for (let dy = -r; dy <= r; dy++) {
+        if (Math.max(Math.abs(dx), Math.abs(dy)) === r && board.get(dx, dy) === null) return { x: dx, y: dy };
+      }
+    }
+  }
 }
