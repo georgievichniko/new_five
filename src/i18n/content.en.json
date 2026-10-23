@@ -1,0 +1,263 @@
+{
+  "opponents": [
+    {
+      "id": "easy",
+      "name": "Pip",
+      "description": "A cheerful fan of calm games and bold ideas.",
+      "avatar": "🐣",
+      "dialogue": {
+        "start": [
+          "Shall we begin with a smile?",
+          "Ready for a little challenge!",
+          "May your first move be a good one.",
+          "I wonder where we'll start?"
+        ],
+        "thinking": [
+          "Hmm, there's a lot to consider.",
+          "Let me pick a little square.",
+          "I'll weigh a few options.",
+          "A plan is forming… almost!"
+        ],
+        "good_move_by_player": [
+          "Ooh, clever idea!",
+          "Now that's a move I like.",
+          "Nice spot!",
+          "You caught me by surprise!"
+        ],
+        "computer_wins": [
+          "Hooray, the line is complete!",
+          "I think I found my way to a win.",
+          "Five in a row — there it is!",
+          "That was fun. This round is mine!"
+        ],
+        "player_wins": [
+          "Great game, you got the upper hand!",
+          "What a combo! Well done!",
+          "You planned that beautifully.",
+          "Your win — and a lovely one!"
+        ]
+      }
+    },
+    {
+      "id": "medium",
+      "name": "Sparky",
+      "description": "Loves clever twists and lively play.",
+      "avatar": "🦊",
+      "dialogue": {
+        "start": [
+          "Let's see what you've got planned!",
+          "Time to test a couple of ideas.",
+          "Shall we start? I see options already.",
+          "May the best plan win!"
+        ],
+        "thinking": [
+          "What if I try this?",
+          "Let's compare a few moves.",
+          "There's an interesting opening…",
+          "One moment, reshuffling my thoughts."
+        ],
+        "good_move_by_player": [
+          "Nice move — the board has changed!",
+          "Clever! I'll need to think.",
+          "You spotted an important detail.",
+          "Now that's a twist!"
+        ],
+        "computer_wins": [
+          "Five in a row — plan worked!",
+          "Caught the moment!",
+          "Good game; this round is mine.",
+          "That's how a combo comes together."
+        ],
+        "player_wins": [
+          "Bravo, you outplayed my plan!",
+          "Beautiful! A great finishing move.",
+          "Your combination was sharper today.",
+          "Well-earned win — another round?"
+        ]
+      }
+    },
+    {
+      "id": "hard",
+      "name": "Owlwise",
+      "description": "A patient strategist with an eye for detail.",
+      "avatar": "🦉",
+      "dialogue": {
+        "start": [
+          "Let's study the shape of the game.",
+          "Every square could be the key.",
+          "Ready for a carefully planned match.",
+          "Let the moves speak for themselves."
+        ],
+        "thinking": [
+          "Checking a few possible continuations.",
+          "More than the next square matters.",
+          "Comparing the lines that may unfold.",
+          "One more look at the position."
+        ],
+        "good_move_by_player": [
+          "Precise move. It changes the position.",
+          "You spotted the threat well.",
+          "A thoughtful decision.",
+          "A strong move deserves attention."
+        ],
+        "computer_wins": [
+          "Calculation complete: line formed.",
+          "The position worked in my favour.",
+          "Five in a row. The plan is complete.",
+          "Thank you for a thoughtful game."
+        ],
+        "player_wins": [
+          "Your calculation was more precise.",
+          "A beautifully built line.",
+          "You found the decisive continuation.",
+          "Congratulations on a convincing win."
+        ]
+      }
+    }
+  ],
+  "ranks": [
+    "Beginner",
+    "Curious",
+    "Learner",
+    "Tactician",
+    "Combiner",
+    "Strategist",
+    "Virtuoso",
+    "Master"
+  ],
+  "achievements": [
+    {
+      "id": "first_win",
+      "name": "First Win",
+      "description": "Claim your first win.",
+      "condition": {
+        "type": "win"
+      }
+    },
+    {
+      "id": "first_game",
+      "name": "First Step",
+      "description": "Play your first match.",
+      "condition": {
+        "type": "play_games",
+        "n": 1
+      }
+    },
+    {
+      "id": "two_in_a_row",
+      "name": "Two in a Row",
+      "description": "Win two matches in a row.",
+      "condition": {
+        "type": "win_streak",
+        "n": 2
+      }
+    },
+    {
+      "id": "three_in_a_row",
+      "name": "Good Rhythm",
+      "description": "Win three matches in a row.",
+      "condition": {
+        "type": "win_streak",
+        "n": 3
+      }
+    },
+    {
+      "id": "five_in_a_row",
+      "name": "Five Straight",
+      "description": "Build a streak of five wins.",
+      "condition": {
+        "type": "win_streak",
+        "n": 5
+      }
+    },
+    {
+      "id": "ten_in_a_row",
+      "name": "Ten Straight",
+      "description": "Keep a streak of ten wins going.",
+      "condition": {
+        "type": "win_streak",
+        "n": 10
+      }
+    },
+    {
+      "id": "win_easy",
+      "name": "Warm-up",
+      "description": "Beat an easy-level opponent.",
+      "condition": {
+        "type": "win_on_level",
+        "level": "easy"
+      }
+    },
+    {
+      "id": "win_medium",
+      "name": "Even Match",
+      "description": "Beat a medium-level opponent.",
+      "condition": {
+        "type": "win_on_level",
+        "level": "medium"
+      }
+    },
+    {
+      "id": "win_hard",
+      "name": "Master Test",
+      "description": "Beat a hard-level opponent.",
+      "condition": {
+        "type": "win_on_level",
+        "level": "hard"
+      }
+    },
+    {
+      "id": "quick_win",
+      "name": "Sharp Thinking",
+      "description": "Win in 15 or fewer of your moves.",
+      "condition": {
+        "type": "win_under_moves",
+        "n": 15
+      }
+    },
+    {
+      "id": "long_match",
+      "name": "Long Game",
+      "description": "Play a match longer than 40 moves.",
+      "condition": {
+        "type": "long_game_moves",
+        "n": 40
+      }
+    },
+    {
+      "id": "ten_games",
+      "name": "Getting Into It",
+      "description": "Finish ten matches.",
+      "condition": {
+        "type": "play_games",
+        "n": 10
+      }
+    }
+  ],
+  "match_result": {
+    "player_win": [
+      "A win for you — nicely played!",
+      "What a line! Congratulations!",
+      "Your plan worked. Beautiful!",
+      "Five in a row — the win is yours!",
+      "Great match. Shall we play again?"
+    ],
+    "player_loss": [
+      "Good game! Shall we try again?",
+      "Your rival found a line. Another round?",
+      "This time went another way. Again?",
+      "Interesting game! A new round awaits.",
+      "There's plenty to learn. Try again?"
+    ]
+  },
+  "ui": {
+    "play_again": "Play again",
+    "statistics": "Statistics",
+    "streak": "Streak",
+    "best_streak": "Best streak",
+    "wins": "Wins",
+    "losses": "Losses",
+    "rank": "Rank",
+    "to_next_rank": "To next rank"
+  }
+}
