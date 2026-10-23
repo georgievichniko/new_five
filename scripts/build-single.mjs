@@ -12,6 +12,7 @@ const res = await build({
   target: 'es2020',
   minify: true,
   loader: { '.html': 'text', '.json': 'json' },
+  plugins: [{ name: 'raw-suffix', setup(b) { b.onResolve({ filter: /\?raw$/ }, (a) => ({ path: new URL(a.path.replace(/\?raw$/, ''), 'file://' + a.resolveDir + '/').pathname })); } }],
   logLevel: 'error',
 });
 let js = '';

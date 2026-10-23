@@ -5,7 +5,7 @@ import en from './i18n/en.json';
 import { AppUI, type Difficulty, type Theme as AppTheme } from './ui/AppUI';
 import { BoardView } from './ui/BoardView';
 import type { Theme as BoardTheme } from './ui/Theme';
-import appHtml from './ui/app.html';
+import appHtml from './ui/app.html?raw';
 import './ui/app.css';
 
 const lang = (navigator.language || 'en').toLowerCase().startsWith('ru') ? ru : en;
