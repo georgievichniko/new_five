@@ -402,3 +402,36 @@
   border-color: var(--accent);
   font-weight: 700;
 }
+
+/* Анимированные точки «Компьютер думает…» */
+.app-ui .game-status.is-thinking::after {
+  content: '...';
+  display: inline-block;
+  width: 0;
+  overflow: hidden;
+  vertical-align: bottom;
+  white-space: nowrap;
+  animation: thinking-dots 1.2s steps(4, end) infinite;
+}
+
+@keyframes thinking-dots {
+  to {
+    width: 1.1em;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-ui .game-status.is-thinking::after {
+    width: 1.1em;
+    animation: none;
+  }
+}
+
+/* Игровое поле: без выделения и контекстного меню при долгом нажатии (требование Яндекс Игр 1.6.1.8/1.6.2.7) */
+.app-ui,
+.app-ui canvas {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}

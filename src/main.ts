@@ -40,20 +40,47 @@ function boardTheme(): BoardTheme {
   };
 }
 
+let knownMoveCount = 0;
+
+/** Короткая вибрация на телефонах; уважает prefers-reduced-motion. */
+function buzz(pattern: number | number[]): void {
+  try {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    navigator.vibrate?.(pattern);
+  } catch {
+    // Вибрация недоступна — это нормально.
+  }
+}
+
 const turns = new TurnController(game, {
   choose: (g, player) => chooseMove(g.board, player, { level: difficulty }),
   delayMs: () => 1000 + Math.random() * 2000,
   setTimer: (fn, ms) => window.setTimeout(fn, ms),
   clearTimer: (h) => window.clearTimeout(h as number),
   now: () => performance.now(),
-  onChange: () => board?.setGame(game),
+  onChange: () => {
+    const count = game.moves().length;
+    if (count > knownMoveCount) buzz(count % 2 === 1 ? 12 : 8);
+    knownMoveCount = count;
+    board?.setGame(game);
+  },
   onThinking: (on) => {
     board?.setInputEnabled(!on);
     if (game.status === 'playing') ui.setStatus(on ? 'computer_thinking' : 'your_turn');
   },
   onEnd: (winner) => {
     board?.setInputEnabled(false);
-    ui.showResult(winner, turns.human);
+    const humanWon = winner === turns.human;
+    buzz(humanWon ? [20, 40, 20, 40, 60] : [40, 60, 40]);
+    ui.setStatus(humanWon ? 'you_won' : 'computer_won');
+    // Даём доиграть анимацию победы, прежде чем показать окно результата.
+    const endMoves = game.moves().length;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.setTimeout(() => {
+      if (game.status !== 'playing' && game.moves().length === endMoves) {
+        ui.showResult(winner, turns.human);
+      }
+    }, reduced ? 0 : 1500);
   },
 });
 

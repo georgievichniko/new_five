@@ -2,7 +2,7 @@
 export type Screen = 'menu' | 'game';
 export type Theme = 'neon' | 'zen' | 'notebook';
 export type Difficulty = 'easy' | 'medium' | 'hard';
-export type StatusKey = 'your_turn' | 'computer_thinking';
+export type StatusKey = 'your_turn' | 'computer_thinking' | 'you_won' | 'computer_won';
 
 export interface AppUIHandlers {
   onPlay(): void;
@@ -138,7 +138,11 @@ export class AppUI {
   setStatus(key: StatusKey): void {
     if (this.destroyed) return;
 
-    this.statusElement.textContent = this.t(key);
+    const thinking = key === 'computer_thinking';
+    const text = this.t(key);
+    // Многоточие рисуется анимированными точками в CSS.
+    this.statusElement.textContent = thinking ? text.replace(/[…\.]+$/u, '') : text;
+    this.statusElement.classList.toggle('is-thinking', thinking);
   }
 
   showResult(winner: Player | null, humanIs: Player): void {
