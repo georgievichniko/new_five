@@ -3,7 +3,14 @@
   <section class="screen screen--menu" data-screen="menu" hidden>
     <div class="menu-panel">
       <div class="game-mark" aria-hidden="true">5</div>
-      <div class="difficulty" role="group" aria-labelledby="difficulty-label">
+      <div class="difficulty" role="group" aria-labelledby="mode-label">
+        <p class="difficulty-label" id="mode-label" data-i18n="mode"></p>
+        <div class="difficulty-options difficulty-options--two">
+          <button class="ui-button ui-button--choice" type="button" data-action="set-mode" data-mode="computer" aria-pressed="true" data-i18n="mode_computer"></button>
+          <button class="ui-button ui-button--choice" type="button" data-action="set-mode" data-mode="local" aria-pressed="false" data-i18n="mode_local"></button>
+        </div>
+      </div>
+      <div class="difficulty" data-difficulty-group role="group" aria-labelledby="difficulty-label">
         <p class="difficulty-label" id="difficulty-label" data-i18n="difficulty"></p>
         <div class="difficulty-options">
           <button class="ui-button ui-button--choice" type="button" data-action="set-difficulty" data-level="easy" aria-pressed="false" data-i18n="difficulty_easy"></button>
@@ -12,6 +19,7 @@
         </div>
       </div>
       <nav class="menu-actions" aria-label="" data-i18n-aria="settings">
+        <button class="ui-button ui-button--primary" type="button" data-action="continue" data-continue data-i18n="continue" hidden></button>
         <button class="ui-button ui-button--primary" type="button" data-action="play" data-i18n="play"></button>
         <button class="ui-button" type="button" data-action="open-settings" data-i18n="settings"></button>
       </nav>
@@ -29,7 +37,10 @@
     </main>
 
     <footer class="game-footer">
-      <button class="ui-button ui-button--primary" type="button" data-action="new-game" data-i18n="new_game"></button>
+      <div class="footer-actions">
+        <button class="ui-button" type="button" data-action="undo" data-undo data-i18n="undo"></button>
+        <button class="ui-button ui-button--primary" type="button" data-action="new-game" data-i18n="new_game"></button>
+      </div>
       <p class="controls-hint" data-i18n="controls_hint"></p>
       <p class="controls-hint controls-hint--mouse" data-i18n="controls_hint_mouse" hidden></p>
     </footer>

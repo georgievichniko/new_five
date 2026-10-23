@@ -435,3 +435,24 @@
   -webkit-touch-callout: none;
   -webkit-tap-highlight-color: transparent;
 }
+
+/* Выбор режима (два варианта) и кнопки подвала */
+.app-ui .difficulty-options--two {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+.app-ui .footer-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+}
+
+.app-ui .footer-actions .ui-button {
+  flex: 1 1 0;
+  max-width: 220px;
+}
+
+.app-ui .footer-actions .ui-button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}

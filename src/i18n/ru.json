@@ -33,5 +33,14 @@
   "play": "Играть",
   "theme_neon": "Неон",
   "theme_zen": "Дзен",
-  "theme_notebook": "Тетрадь"
+  "theme_notebook": "Тетрадь",
+  "mode": "Режим",
+  "mode_computer": "Против компьютера",
+  "mode_local": "Вдвоём",
+  "continue": "Продолжить партию",
+  "undo": "Отменить ход",
+  "turn_x": "Ход игрока X",
+  "turn_o": "Ход игрока O",
+  "player_x_won": "Победил игрок X!",
+  "player_o_won": "Победил игрок O!"
 }

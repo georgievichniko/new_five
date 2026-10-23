@@ -33,5 +33,14 @@
   "play": "Play",
   "theme_neon": "Neon",
   "theme_zen": "Zen",
-  "theme_notebook": "Notebook"
+  "theme_notebook": "Notebook",
+  "mode": "Mode",
+  "mode_computer": "Vs computer",
+  "mode_local": "Two players",
+  "continue": "Continue game",
+  "undo": "Undo move",
+  "turn_x": "Player X's turn",
+  "turn_o": "Player O's turn",
+  "player_x_won": "Player X wins!",
+  "player_o_won": "Player O wins!"
 }

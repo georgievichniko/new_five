@@ -56,6 +56,17 @@ export class GameState implements GameView {
     return { ok: true, won: false };
   }
 
+  /** Отмена последнего хода (в том числе выигрышного). Возвращает снятый ход или null. */
+  undo(): Move | null {
+    const last = this.board.undo();
+    if (!last) return null;
+    this._current = last.player;
+    this._status = 'playing';
+    this._winner = null;
+    this._winLine = null;
+    return last;
+  }
+
   /** Полный сброс: поле очищено, снова ходит X. */
   reset(): void {
     this.board.clear();

@@ -1,5 +1,6 @@
 import { chooseMove, GameState } from './core';
-import { TurnController } from './game/TurnController';
+import { TurnController, type GameMode } from './game/TurnController';
+import { SAVE_KEY, parseSave, restoreInto, serializeGame } from './game/save';
 import ru from './i18n/ru.json';
 import en from './i18n/en.json';
 import { AppUI, type Difficulty, type Theme as AppTheme } from './ui/AppUI';
@@ -21,8 +22,35 @@ try {
   const saved = localStorage.getItem('five.difficulty') as Difficulty | null;
   if (saved && DIFFICULTIES.includes(saved)) difficulty = saved;
 } catch { /* хранилище может быть недоступно */ }
+let mode: GameMode = 'computer';
+try {
+  if (localStorage.getItem('five.mode') === 'local') mode = 'local';
+} catch { /* хранилище может быть недоступно */ }
 let board: BoardView | null = null;
 let ui: AppUI;
+
+function readSave(): string | null {
+  try { return localStorage.getItem(SAVE_KEY); } catch { return null; }
+}
+
+function writeSave(): void {
+  try {
+    if (game.status === 'playing' && game.moves().length > 0) {
+      localStorage.setItem(SAVE_KEY, serializeGame(game, turns.mode, difficulty));
+      ui?.setContinueVisible(true);
+    } else {
+      localStorage.removeItem(SAVE_KEY);
+      ui?.setContinueVisible(false);
+    }
+  } catch { /* ignore */ }
+}
+
+/** Статус над полем зависит от режима и очереди. */
+function refreshStatus(): void {
+  if (game.status !== 'playing') return;
+  if (turns.mode === 'local') ui.setStatus(game.currentPlayer === 'X' ? 'turn_x' : 'turn_o');
+  else ui.setStatus(turns.isThinking ? 'computer_thinking' : 'your_turn');
+}
 
 /** Цвета поля берём из CSS-переменных текущей темы — единый источник правды. */
 function boardTheme(): BoardTheme {
@@ -63,44 +91,91 @@ const turns = new TurnController(game, {
     if (count > knownMoveCount) buzz(count % 2 === 1 ? 12 : 8);
     knownMoveCount = count;
     board?.setGame(game);
+    ui?.setUndoEnabled(count > 0);
+    writeSave();
+    refreshStatus();
   },
   onThinking: (on) => {
-    board?.setInputEnabled(!on);
-    if (game.status === 'playing') ui.setStatus(on ? 'computer_thinking' : 'your_turn');
+    board?.setInputEnabled(!on && game.status === 'playing');
+    refreshStatus();
   },
   onEnd: (winner) => {
     board?.setInputEnabled(false);
-    const humanWon = winner === turns.human;
+    const local = turns.mode === 'local';
+    const humanWon = local || winner === turns.human;
     buzz(humanWon ? [20, 40, 20, 40, 60] : [40, 60, 40]);
-    ui.setStatus(humanWon ? 'you_won' : 'computer_won');
+    if (local) ui.setStatus(winner === 'X' ? 'player_x_won' : 'player_o_won');
+    else ui.setStatus(humanWon ? 'you_won' : 'computer_won');
     // Даём доиграть анимацию победы, прежде чем показать окно результата.
     const endMoves = game.moves().length;
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     window.setTimeout(() => {
       if (game.status !== 'playing' && game.moves().length === endMoves) {
-        ui.showResult(winner, turns.human);
+        ui.showResult(winner, turns.human, turns.mode);
       }
     }, reduced ? 0 : 1500);
   },
 });
 
+function ensureBoard(): void {
+  if (board) return;
+  const canvas = appRoot.querySelector<HTMLCanvasElement>('[data-board]') as HTMLCanvasElement;
+  board = new BoardView(canvas, { onCellConfirm: (c) => turns.humanMove(c.x, c.y) }, { confirmTap: true, theme: boardTheme() });
+}
+
 function startGame(): void {
+  turns.mode = mode;
   turns.newGame();
+  knownMoveCount = 0;
   ui.showResult(null, turns.human);
-  ui.setStatus('your_turn');
+  refreshStatus();
   board?.setInputEnabled(true);
   board?.resetCamera();
+  ui.setUndoEnabled(false);
+  writeSave();
+}
+
+/** Продолжить сохранённую партию. false — сохранения нет или оно негодно. */
+function continueGame(): boolean {
+  const data = parseSave(readSave());
+  if (!data) return false;
+  turns.mode = data.mode;
+  mode = data.mode;
+  difficulty = data.level;
+  if (!restoreInto(game, data)) return false;
+  ui.setMode(mode);
+  ui.setDifficulty(difficulty);
+  knownMoveCount = game.moves().length;
+  ui.showResult(null, turns.human);
+  board?.setGame(game);
+  board?.setInputEnabled(true);
+  board?.resetCamera();
+  ui.setUndoEnabled(true);
+  refreshStatus();
+  turns.resume();
+  return true;
 }
 
 ui = new AppUI(
   appRoot,
   {
     onPlay: () => {
-      if (!board) {
-        const canvas = appRoot.querySelector<HTMLCanvasElement>('[data-board]') as HTMLCanvasElement;
-        board = new BoardView(canvas, { onCellConfirm: (c) => turns.humanMove(c.x, c.y) }, { confirmTap: true, theme: boardTheme() });
-      }
+      ensureBoard();
       startGame();
+    },
+    onContinue: () => {
+      ensureBoard();
+      if (!continueGame()) startGame();
+    },
+    onModeChange: (m) => {
+      mode = m;
+      try { localStorage.setItem('five.mode', m); } catch { /* ignore */ }
+    },
+    onUndo: () => {
+      if (turns.undo()) {
+        board?.setInputEnabled(true);
+        ui.showResult(null, turns.human);
+      }
     },
     onNewGame: startGame,
     onDifficultyChange: (level: Difficulty) => {
@@ -123,5 +198,7 @@ appRoot.querySelector<HTMLElement>('.controls-hint--mouse')?.toggleAttribute('hi
 
 ui.setTheme('neon');
 ui.setDifficulty(difficulty);
+ui.setMode(mode);
+ui.setContinueVisible(parseSave(readSave()) !== null);
 ui.showScreen('menu');
 (window as unknown as { __game: unknown }).__game = { game, turns };

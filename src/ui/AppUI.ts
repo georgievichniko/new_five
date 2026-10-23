@@ -2,7 +2,16 @@
 export type Screen = 'menu' | 'game';
 export type Theme = 'neon' | 'zen' | 'notebook';
 export type Difficulty = 'easy' | 'medium' | 'hard';
-export type StatusKey = 'your_turn' | 'computer_thinking' | 'you_won' | 'computer_won';
+export type StatusKey =
+  | 'your_turn'
+  | 'computer_thinking'
+  | 'you_won'
+  | 'computer_won'
+  | 'turn_x'
+  | 'turn_o'
+  | 'player_x_won'
+  | 'player_o_won';
+export type Mode = 'computer' | 'local';
 
 export interface AppUIHandlers {
   onPlay(): void;
@@ -10,6 +19,9 @@ export interface AppUIHandlers {
   onSoundChange(on: boolean): void;
   onThemeChange(theme: Theme): void;
   onDifficultyChange(level: Difficulty): void;
+  onModeChange(mode: Mode): void;
+  onUndo(): void;
+  onContinue(): void;
 }
 
 type ModalName = 'result' | 'settings';
@@ -145,7 +157,7 @@ export class AppUI {
     this.statusElement.classList.toggle('is-thinking', thinking);
   }
 
-  showResult(winner: Player | null, humanIs: Player): void {
+  showResult(winner: Player | null, humanIs: Player, mode: Mode = 'computer'): void {
     if (this.destroyed) return;
 
     if (winner === null) {
@@ -159,7 +171,13 @@ export class AppUI {
     }
 
     this.resultTitle.textContent = this.t(
-      winner === humanIs ? 'you_won' : 'computer_won',
+      mode === 'local'
+        ? winner === 'X'
+          ? 'player_x_won'
+          : 'player_o_won'
+        : winner === humanIs
+          ? 'you_won'
+          : 'computer_won',
     );
 
     this.openModal('result');
@@ -179,6 +197,29 @@ export class AppUI {
     this.root.querySelectorAll<HTMLElement>('[data-action="set-difficulty"]').forEach((button) => {
       button.setAttribute('aria-pressed', String(button.dataset.level === level));
     });
+  }
+
+  setMode(mode: Mode): void {
+    if (this.destroyed) return;
+
+    this.root.querySelectorAll<HTMLElement>('[data-action="set-mode"]').forEach((button) => {
+      button.setAttribute('aria-pressed', String(button.dataset.mode === mode));
+    });
+    this.root
+      .querySelector<HTMLElement>('[data-difficulty-group]')
+      ?.toggleAttribute('hidden', mode === 'local');
+  }
+
+  /** Показать кнопку «Продолжить партию» в меню. */
+  setContinueVisible(visible: boolean): void {
+    if (this.destroyed) return;
+    this.root.querySelector<HTMLElement>('[data-continue]')?.toggleAttribute('hidden', !visible);
+  }
+
+  setUndoEnabled(enabled: boolean): void {
+    if (this.destroyed) return;
+    const button = this.root.querySelector<HTMLButtonElement>('[data-undo]');
+    if (button) button.disabled = !enabled;
   }
 
   setSound(on: boolean): void {
@@ -225,6 +266,27 @@ export class AppUI {
         }
         break;
       }
+
+      case 'set-mode': {
+        const mode = button.dataset.mode;
+
+        if (mode === 'computer' || mode === 'local') {
+          this.setMode(mode);
+          this.handlers.onModeChange(mode);
+        }
+        break;
+      }
+
+      case 'continue':
+        this.closeModal(false);
+        this.showScreen('game');
+        this.handlers.onContinue();
+        break;
+
+      case 'undo':
+        this.closeModal(false);
+        this.handlers.onUndo();
+        break;
 
       case 'new-game':
         this.handlers.onNewGame();
