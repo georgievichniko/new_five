@@ -1,0 +1,232 @@
+import { chooseMove, GameState } from './core';
+import { TurnController, type GameMode } from './game/TurnController';
+import { SAVE_KEY, parseSave, restoreInto, serializeGame } from './game/save';
+import ru from './i18n/ru.json';
+import en from './i18n/en.json';
+import type { Platform } from './platform';
+import { SoundManager } from './audio/SoundManager';
+import { AppUI, type Difficulty, type Theme as AppTheme } from './ui/AppUI';
+import { BoardView } from './ui/BoardView';
+import type { Theme as BoardTheme } from './ui/Theme';
+import appHtml from './ui/app.html?raw';
+import './ui/app.css';
+
+
+/** Запуск игры. Платформа к этому моменту уже прошла init(). */
+export function startApp(platform: Platform): void {
+const store = platform.storage;
+const root = document.getElementById('app') as HTMLElement;
+root.innerHTML = appHtml;
+const appRoot = root.querySelector<HTMLElement>('.app-ui') as HTMLElement;
+
+const game = new GameState();
+const DIFFICULTIES: Difficulty[] = ['easy', 'medium', 'hard'];
+let difficulty: Difficulty = 'medium'; // по умолчанию — средняя (решение в DECISIONS)
+try {
+  const saved = store.get('five.difficulty') as Difficulty | null;
+  if (saved && DIFFICULTIES.includes(saved)) difficulty = saved;
+} catch { /* хранилище может быть недоступно */ }
+const sound = new SoundManager();
+try {
+  if (store.get('five.sound') === 'off') sound.setEnabled(false);
+} catch { /* хранилище может быть недоступно */ }
+// Браузеры разрешают звук только после жеста пользователя.
+window.addEventListener('pointerdown', () => sound.unlock(), { capture: true });
+window.addEventListener('keydown', () => sound.unlock(), { capture: true });
+// Яндекс 1.3 / VK 2.2.5: при потере фокуса звук останавливается.
+platform.lifecycle.onPause((paused) => sound.setPaused(paused));
+
+let mode: GameMode = 'computer';
+try {
+  if (store.get('five.mode') === 'local') mode = 'local';
+} catch { /* хранилище может быть недоступно */ }
+let board: BoardView | null = null;
+let ui: AppUI;
+
+function readSave(): string | null {
+  try { return store.get(SAVE_KEY); } catch { return null; }
+}
+
+function writeSave(): void {
+  try {
+    if (game.status === 'playing' && game.moves().length > 0) {
+      store.set(SAVE_KEY, serializeGame(game, turns.mode, difficulty));
+      ui?.setContinueVisible(true);
+    } else {
+      store.remove(SAVE_KEY);
+      ui?.setContinueVisible(false);
+    }
+  } catch { /* ignore */ }
+}
+
+/** Статус над полем зависит от режима и очереди. */
+function refreshStatus(): void {
+  if (game.status !== 'playing') return;
+  if (turns.mode === 'local') ui.setStatus(game.currentPlayer === 'X' ? 'turn_x' : 'turn_o');
+  else ui.setStatus(turns.isThinking ? 'computer_thinking' : 'your_turn');
+}
+
+/** Цвета поля берём из CSS-переменных текущей темы — единый источник правды. */
+function boardTheme(): BoardTheme {
+  const cs = getComputedStyle(appRoot);
+  const v = (n: string) => cs.getPropertyValue(n).trim();
+  const withAlpha = (hex: string, a: string) => (/^#[0-9a-f]{6}$/i.test(hex) ? hex + a : hex);
+  return {
+    background: v('--bg'),
+    grid: v('--grid'),
+    x: v('--x'),
+    o: v('--o'),
+    last: withAlpha(v('--accent'), '33'),
+    win: v('--accent'),
+    hover: withAlpha(v('--text'), '99'),
+  };
+}
+
+let knownMoveCount = 0;
+
+/** Короткая вибрация на телефонах; уважает prefers-reduced-motion. */
+function buzz(pattern: number | number[]): void {
+  try {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    navigator.vibrate?.(pattern);
+  } catch {
+    // Вибрация недоступна — это нормально.
+  }
+}
+
+const turns = new TurnController(game, {
+  choose: (g, player) => chooseMove(g.board, player, { level: difficulty }),
+  delayMs: () => 1000 + Math.random() * 2000,
+  setTimer: (fn, ms) => window.setTimeout(fn, ms),
+  clearTimer: (h) => window.clearTimeout(h as number),
+  now: () => performance.now(),
+  onChange: () => {
+    const count = game.moves().length;
+    if (count > knownMoveCount) {
+      buzz(count % 2 === 1 ? 12 : 8);
+      sound.play('place');
+    }
+    knownMoveCount = count;
+    board?.setGame(game);
+    ui?.setUndoEnabled(count > 0);
+    writeSave();
+    refreshStatus();
+  },
+  onThinking: (on) => {
+    board?.setInputEnabled(!on && game.status === 'playing');
+    refreshStatus();
+  },
+  onEnd: (winner) => {
+    platform.lifecycle.gameplayStop();
+    board?.setInputEnabled(false);
+    const local = turns.mode === 'local';
+    const humanWon = local || winner === turns.human;
+    buzz(humanWon ? [20, 40, 20, 40, 60] : [40, 60, 40]);
+    sound.play(humanWon ? 'win' : 'lose');
+    if (local) ui.setStatus(winner === 'X' ? 'player_x_won' : 'player_o_won');
+    else ui.setStatus(humanWon ? 'you_won' : 'computer_won');
+    // Даём доиграть анимацию победы, прежде чем показать окно результата.
+    const endMoves = game.moves().length;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.setTimeout(() => {
+      if (game.status !== 'playing' && game.moves().length === endMoves) {
+        ui.showResult(winner, turns.human, turns.mode);
+      }
+    }, reduced ? 0 : 1500);
+  },
+});
+
+function ensureBoard(): void {
+  if (board) return;
+  const canvas = appRoot.querySelector<HTMLCanvasElement>('[data-board]') as HTMLCanvasElement;
+  board = new BoardView(canvas, { onCellConfirm: (c) => turns.humanMove(c.x, c.y) }, { confirmTap: true, theme: boardTheme() });
+}
+
+function startGame(): void {
+  turns.mode = mode;
+  turns.newGame();
+  knownMoveCount = 0;
+  ui.showResult(null, turns.human);
+  refreshStatus();
+  board?.setInputEnabled(true);
+  board?.resetCamera();
+  ui.setUndoEnabled(false);
+  writeSave();
+  platform.lifecycle.gameplayStart();
+}
+
+/** Продолжить сохранённую партию. false — сохранения нет или оно негодно. */
+function continueGame(): boolean {
+  const data = parseSave(readSave());
+  if (!data) return false;
+  turns.mode = data.mode;
+  mode = data.mode;
+  difficulty = data.level;
+  if (!restoreInto(game, data)) return false;
+  ui.setMode(mode);
+  ui.setDifficulty(difficulty);
+  knownMoveCount = game.moves().length;
+  ui.showResult(null, turns.human);
+  board?.setGame(game);
+  board?.setInputEnabled(true);
+  board?.resetCamera();
+  ui.setUndoEnabled(true);
+  refreshStatus();
+  turns.resume();
+  platform.lifecycle.gameplayStart();
+  return true;
+}
+
+ui = new AppUI(
+  appRoot,
+  {
+    onPlay: () => {
+      ensureBoard();
+      startGame();
+    },
+    onContinue: () => {
+      ensureBoard();
+      if (!continueGame()) startGame();
+    },
+    onModeChange: (m) => {
+      mode = m;
+      try { store.set('five.mode', m); } catch { /* ignore */ }
+    },
+    onUndo: () => {
+      if (turns.undo()) {
+        board?.setInputEnabled(true);
+        ui.showResult(null, turns.human);
+        platform.lifecycle.gameplayStart();
+      }
+    },
+    onNewGame: startGame,
+    onDifficultyChange: (level: Difficulty) => {
+      difficulty = level;
+      try { store.set('five.difficulty', level); } catch { /* ignore */ }
+    },
+    onSoundChange: (on: boolean) => {
+      sound.setEnabled(on);
+      if (on) { sound.unlock(); sound.play('ui'); }
+      try { store.set('five.sound', on ? 'on' : 'off'); } catch { /* ignore */ }
+    },
+    onThemeChange: (t: AppTheme) => {
+      void t;
+      requestAnimationFrame(() => board?.setTheme(boardTheme()));
+    },
+  },
+  (platform.language() === 'ru' ? ru : en) as Record<string, string>,
+);
+
+// Подсказка управления: на устройствах с мышью — про клик, на сенсорных — про двойной тап.
+const fine = window.matchMedia('(pointer: fine)').matches;
+appRoot.querySelector<HTMLElement>('.controls-hint:not(.controls-hint--mouse)')?.toggleAttribute('hidden', fine);
+appRoot.querySelector<HTMLElement>('.controls-hint--mouse')?.toggleAttribute('hidden', !fine);
+
+ui.setTheme('neon');
+ui.setDifficulty(difficulty);
+ui.setMode(mode);
+ui.setSound(sound.isEnabled());
+ui.setContinueVisible(parseSave(readSave()) !== null);
+ui.showScreen('menu');
+(window as unknown as { __game: unknown }).__game = { game, turns };
+}

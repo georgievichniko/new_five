@@ -24,7 +24,7 @@ export interface AppUIHandlers {
   onContinue(): void;
 }
 
-type ModalName = 'result' | 'settings';
+type ModalName = 'result' | 'settings' | 'howto';
 type Player = 'X' | 'O';
 
 export class AppUI {
@@ -36,6 +36,7 @@ export class AppUI {
   private readonly statusElement: HTMLElement;
   private readonly resultModal: HTMLElement;
   private readonly settingsModal: HTMLElement;
+  private readonly howtoModal: HTMLElement;
   private readonly resultTitle: HTMLElement;
   private readonly soundButton: HTMLButtonElement;
   private readonly themeSelect: HTMLSelectElement;
@@ -69,6 +70,8 @@ export class AppUI {
 
     this.settingsModal =
       this.requireElement<HTMLElement>('[data-modal="settings"]');
+    this.howtoModal =
+      this.requireElement<HTMLElement>('[data-modal="howto"]');
 
     this.resultTitle =
       this.requireElement<HTMLElement>('[data-result-title]');
@@ -296,6 +299,14 @@ export class AppUI {
         this.showScreen('menu');
         break;
 
+      case 'open-howto':
+        this.openModal('howto');
+        break;
+
+      case 'howto-close':
+        this.closeModal();
+        break;
+
       case 'open-settings':
         this.settingsSnapshot = {
           sound: this.soundEnabled,
@@ -441,7 +452,9 @@ export class AppUI {
   }
 
   private getModalElement(name: ModalName): HTMLElement {
-    return name === 'result' ? this.resultModal : this.settingsModal;
+    if (name === 'result') return this.resultModal;
+    if (name === 'howto') return this.howtoModal;
+    return this.settingsModal;
   }
 
   private restoreSettingsSnapshot(): void {

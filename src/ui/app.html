@@ -22,6 +22,7 @@
         <button class="ui-button ui-button--primary" type="button" data-action="continue" data-continue data-i18n="continue" hidden></button>
         <button class="ui-button ui-button--primary" type="button" data-action="play" data-i18n="play"></button>
         <button class="ui-button" type="button" data-action="open-settings" data-i18n="settings"></button>
+        <button class="ui-button" type="button" data-action="open-howto" data-i18n="howto_button"></button>
       </nav>
     </div>
   </section>
@@ -29,7 +30,10 @@
   <section class="screen screen--game" data-screen="game" hidden>
     <header class="game-toolbar">
       <p class="game-status" data-status role="status" aria-live="polite" aria-atomic="true"></p>
-      <button class="ui-button ui-button--small" type="button" data-action="back-to-menu" data-i18n="back_to_menu"></button>
+      <div class="game-toolbar-actions">
+        <button class="ui-button ui-button--small howto-help-button" type="button" data-action="open-howto" data-i18n="howto_help" data-i18n-aria="howto_help_aria"></button>
+        <button class="ui-button ui-button--small" type="button" data-action="back-to-menu" data-i18n="back_to_menu"></button>
+      </div>
     </header>
 
     <main class="board-area">
@@ -52,6 +56,45 @@
       <h2 class="modal-title" id="result-title" data-result-title></h2>
       <button class="ui-button ui-button--primary" type="button" data-action="play-again" data-i18n="play_again"></button>
       <button class="ui-button" type="button" data-action="result-close" data-i18n="close"></button>
+    </section>
+  </section>
+
+  <section class="modal-layer" data-modal="howto" hidden>
+    <div class="modal-backdrop" data-action="ignore-backdrop"></div>
+    <section class="modal-card modal-card--howto" role="dialog" aria-modal="true" aria-labelledby="howto-title" tabindex="-1">
+      <h2 class="modal-title" id="howto-title" data-i18n="howto_title"></h2>
+      <div class="howto-content">
+        <section class="howto-section" aria-labelledby="howto-goal-title">
+          <h3 id="howto-goal-title" data-i18n="howto_goal_title"></h3>
+          <p data-i18n="howto_goal_text"></p>
+        </section>
+        <section class="howto-section" aria-labelledby="howto-turn-title">
+          <h3 id="howto-turn-title" data-i18n="howto_turn_title"></h3>
+          <p data-i18n="howto_turn_text"></p>
+        </section>
+        <section class="howto-section" aria-labelledby="howto-controls-title">
+          <h3 id="howto-controls-title" data-i18n="howto_controls_title"></h3>
+          <ul>
+            <li data-i18n="howto_control_mouse"></li>
+            <li data-i18n="howto_control_touch"></li>
+            <li data-i18n="howto_control_pan"></li>
+            <li data-i18n="howto_control_zoom"></li>
+            <li data-i18n="howto_control_undo"></li>
+          </ul>
+        </section>
+        <section class="howto-section" aria-labelledby="howto-modes-title">
+          <h3 id="howto-modes-title" data-i18n="howto_modes_title"></h3>
+          <ul>
+            <li data-i18n="howto_mode_computer"></li>
+            <li data-i18n="howto_mode_local"></li>
+          </ul>
+        </section>
+        <section class="howto-section" aria-labelledby="howto-tips-title">
+          <h3 id="howto-tips-title" data-i18n="howto_tips_title"></h3>
+          <p data-i18n="howto_tips_text"></p>
+        </section>
+      </div>
+      <button class="ui-button ui-button--primary" type="button" data-action="howto-close" data-i18n="howto_close"></button>
     </section>
   </section>
 
