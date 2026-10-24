@@ -1,0 +1,86 @@
+<!-- src/ui/app.html -->
+<div class="app-ui" data-theme="neon">
+  <section class="screen screen--menu" data-screen="menu" hidden>
+    <div class="menu-panel">
+      <div class="game-mark" aria-hidden="true">5</div>
+      <div class="difficulty" role="group" aria-labelledby="mode-label">
+        <p class="difficulty-label" id="mode-label" data-i18n="mode"></p>
+        <div class="difficulty-options difficulty-options--two">
+          <button class="ui-button ui-button--choice" type="button" data-action="set-mode" data-mode="computer" aria-pressed="true" data-i18n="mode_computer"></button>
+          <button class="ui-button ui-button--choice" type="button" data-action="set-mode" data-mode="local" aria-pressed="false" data-i18n="mode_local"></button>
+        </div>
+      </div>
+      <div class="difficulty" data-difficulty-group role="group" aria-labelledby="difficulty-label">
+        <p class="difficulty-label" id="difficulty-label" data-i18n="difficulty"></p>
+        <div class="difficulty-options">
+          <button class="ui-button ui-button--choice" type="button" data-action="set-difficulty" data-level="easy" aria-pressed="false" data-i18n="difficulty_easy"></button>
+          <button class="ui-button ui-button--choice" type="button" data-action="set-difficulty" data-level="medium" aria-pressed="true" data-i18n="difficulty_medium"></button>
+          <button class="ui-button ui-button--choice" type="button" data-action="set-difficulty" data-level="hard" aria-pressed="false" data-i18n="difficulty_hard"></button>
+        </div>
+      </div>
+      <nav class="menu-actions" aria-label="" data-i18n-aria="settings">
+        <button class="ui-button ui-button--primary" type="button" data-action="continue" data-continue data-i18n="continue" hidden></button>
+        <button class="ui-button ui-button--primary" type="button" data-action="play" data-i18n="play"></button>
+        <button class="ui-button" type="button" data-action="open-settings" data-i18n="settings"></button>
+      </nav>
+    </div>
+  </section>
+
+  <section class="screen screen--game" data-screen="game" hidden>
+    <header class="game-toolbar">
+      <p class="game-status" data-status role="status" aria-live="polite" aria-atomic="true"></p>
+      <button class="ui-button ui-button--small" type="button" data-action="back-to-menu" data-i18n="back_to_menu"></button>
+    </header>
+
+    <main class="board-area">
+      <canvas class="game-canvas" data-board aria-label=""></canvas>
+    </main>
+
+    <footer class="game-footer">
+      <div class="footer-actions">
+        <button class="ui-button" type="button" data-action="undo" data-undo data-i18n="undo"></button>
+        <button class="ui-button ui-button--primary" type="button" data-action="new-game" data-i18n="new_game"></button>
+      </div>
+      <p class="controls-hint" data-i18n="controls_hint"></p>
+      <p class="controls-hint controls-hint--mouse" data-i18n="controls_hint_mouse" hidden></p>
+    </footer>
+  </section>
+
+  <section class="modal-layer" data-modal="result" hidden>
+    <div class="modal-backdrop" data-action="ignore-backdrop"></div>
+    <section class="modal-card" role="dialog" aria-modal="true" aria-labelledby="result-title" tabindex="-1">
+      <h2 class="modal-title" id="result-title" data-result-title></h2>
+      <button class="ui-button ui-button--primary" type="button" data-action="play-again" data-i18n="play_again"></button>
+      <button class="ui-button" type="button" data-action="result-close" data-i18n="close"></button>
+    </section>
+  </section>
+
+  <section class="modal-layer" data-modal="settings" hidden>
+    <div class="modal-backdrop" data-action="ignore-backdrop"></div>
+    <section class="modal-card" role="dialog" aria-modal="true" aria-labelledby="settings-title" tabindex="-1">
+      <h2 class="modal-title" id="settings-title" data-i18n="settings"></h2>
+
+      <div class="setting-row">
+        <label for="app-sound" data-i18n="sound"></label>
+        <button class="ui-button ui-button--toggle" id="app-sound" type="button" role="switch" aria-checked="false" data-action="toggle-sound"></button>
+      </div>
+
+      <div class="setting-row">
+        <label for="app-theme" data-i18n="theme"></label>
+        <select class="ui-select" id="app-theme" data-action="change-theme">
+          <option value="neon">Neon</option>
+          <option value="zen">Zen</option>
+          <option value="notebook">Notebook</option>
+        </select>
+      </div>
+
+      <!-- Будущий выбор сложности скрыт до появления соответствующей функциональности. -->
+      <div data-future="difficulty" hidden></div>
+
+      <div class="modal-actions">
+        <button class="ui-button" type="button" data-action="settings-cancel" data-i18n="cancel"></button>
+        <button class="ui-button ui-button--primary" type="button" data-action="settings-close" data-i18n="close"></button>
+      </div>
+    </section>
+  </section>
+</div>

@@ -4,4 +4,4 @@ export { GameState } from './GameState';
 export type { PlayResult } from './GameState';
 export { findWinLine, WIN_LENGTH, DIRECTIONS } from './WinChecker';
 export { chooseMove } from './ai';
-export type { AiOptions, Rng } from './ai';
+export type { AiOptions, Level, Rng } from './ai';

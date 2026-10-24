@@ -1,6 +1,24 @@
 // src/ui/BoardView.ts
 import type { Cell, GameView, Move } from '../core/types';
+import { cellKey } from '../core/Board';
 import { lightTheme, type Theme } from './Theme';
+import {
+  APPEAR_MS,
+  CONFETTI_MS,
+  RIPPLE_MS,
+  WIN_LINE_MS,
+  appearAlpha,
+  appearScale,
+  createConfetti,
+  decayVelocity,
+  dentDepth,
+  easeOutCubic,
+  clamp01,
+  particleAt,
+  winBounceScale,
+  winDurationMs,
+  type Particle,
+} from './effects';
  
 export interface BoardViewHandlers {
   onCellConfirm(cell: Cell): void;
@@ -12,7 +30,26 @@ export interface BoardViewOptions {
   theme?: Theme;
   minCellSize?: number;
   maxCellSize?: number;
+  /** Анимации и «залипательные» эффекты. По умолчанию — выключены при prefers-reduced-motion. */
+  effects?: boolean;
 }
+
+interface AppearInfo {
+  start: number;
+  player: 'X' | 'O';
+}
+
+interface DentInfo {
+  cell: Cell;
+  start: number;
+  /** Клетка выбрана (ждёт подтверждения): вмятина остаётся неглубокой. */
+  hold: boolean;
+  release: number | null;
+}
+
+const DENT_RELEASE_MS = 160;
+const CONFETTI_COUNT = 48;
+const INERTIA_MIN_SPEED = 0.12;
  
 interface PointerInfo {
   x: number;
@@ -75,6 +112,21 @@ export class BoardView {
   private readonly previousTouchAction: string;
  
   private dragLast: Point | null = null;
+
+  private effects: boolean;
+  private readonly appear = new Map<string, AppearInfo>();
+  private knownMoves = 0;
+  private synced = false;
+  private winStart: number | null = null;
+  private winIndex = new Map<string, number>();
+  private winLineLength = 0;
+  private particles: Particle[] = [];
+  private dent: DentInfo | null = null;
+  private velocity: Point = { x: 0, y: 0 };
+  private lastMoveTime = 0;
+  private lastFrame = 0;
+  private raf = 0;
+  private frameNow = 0;
  
   private readonly boundPointerDown = (event: PointerEvent): void => {
     this.handlePointerDown(event);
@@ -110,6 +162,7 @@ export class BoardView {
     this.handlers = handlers;
     this.theme = options.theme ?? lightTheme;
     this.confirmTap = options.confirmTap ?? true;
+    this.effects = options.effects ?? !prefersReducedMotion();
     this.minCellSize = options.minCellSize ?? 12;
     this.maxCellSize = options.maxCellSize ?? 96;
  
@@ -143,9 +196,117 @@ export class BoardView {
     this.game = view;
     this.aimedCell = null;
     this.pendingTap = null;
+    this.syncEffects(view);
     this.dirty = true;
     this.render();
   }
+
+  /** Включить/выключить анимации (например, из настроек). */
+  setEffects(on: boolean): void {
+    this.assertAlive();
+    this.effects = on;
+    if (!on) this.clearEffects();
+    this.dirty = true;
+    this.render();
+  }
+
+  private clearEffects(): void {
+    this.appear.clear();
+    this.winStart = null;
+    this.winIndex.clear();
+    this.winLineLength = 0;
+    this.particles = [];
+    this.dent = null;
+    this.velocity = { x: 0, y: 0 };
+  }
+
+  private syncEffects(view: GameView): void {
+    const moves = view.moves();
+    const line = view.winLine;
+    const now = performance.now();
+
+    if (moves.length < this.knownMoves || moves.length === 0) {
+      this.clearEffects();
+      this.knownMoves = 0;
+    }
+
+    if (this.effects && this.synced) {
+      for (let i = this.knownMoves; i < moves.length; i += 1) {
+        const move = moves[i];
+        if (move && i >= moves.length - 2) {
+          this.appear.set(cellKey(move.x, move.y), { start: now, player: move.player });
+        }
+      }
+    }
+    this.knownMoves = moves.length;
+
+    if (!line) {
+      this.winStart = null;
+      this.winIndex.clear();
+      this.winLineLength = 0;
+      this.particles = [];
+    } else if (this.winLineLength === 0) {
+      this.winIndex = new Map(line.map((cell, i) => [cellKey(cell.x, cell.y), i]));
+      this.winLineLength = line.length;
+      const first = line[0];
+      const last = line[line.length - 1];
+      if (this.effects && this.synced && first && last) {
+        this.winStart = now;
+        this.particles = createConfetti(
+          (first.x + last.x) / 2,
+          (first.y + last.y) / 2,
+          CONFETTI_COUNT,
+          4,
+          Math.random,
+        );
+      }
+    }
+    this.dent = null;
+    this.synced = true;
+  }
+
+  private isAnimating(now: number): boolean {
+    if (!this.effects) return false;
+    for (const [key, info] of this.appear) {
+      if (now - info.start > Math.max(APPEAR_MS, RIPPLE_MS)) this.appear.delete(key);
+    }
+    if (this.appear.size > 0) return true;
+    if (this.dent) return true;
+    if (this.velocity.x !== 0 || this.velocity.y !== 0) return true;
+    return (
+      this.winStart !== null &&
+      now - this.winStart < winDurationMs(this.winLineLength)
+    );
+  }
+
+  private kick(): void {
+    if (this.raf || this.destroyed || !this.effects) return;
+    if (!this.isAnimating(performance.now())) return;
+    this.raf = requestAnimationFrame(this.tick);
+  }
+
+  private readonly tick = (): void => {
+    this.raf = 0;
+    if (this.destroyed) return;
+    const now = performance.now();
+    const dt = this.lastFrame ? Math.min(64, now - this.lastFrame) : 16;
+    this.lastFrame = now;
+
+    if (this.velocity.x !== 0 || this.velocity.y !== 0) {
+      this.offsetX += this.velocity.x * dt;
+      this.offsetY += this.velocity.y * dt;
+      this.velocity = {
+        x: decayVelocity(this.velocity.x, dt),
+        y: decayVelocity(this.velocity.y, dt),
+      };
+    }
+    if (this.dent && this.dent.release !== null && now - this.dent.release > DENT_RELEASE_MS) {
+      this.dent = null;
+    }
+    this.dirty = true;
+    this.render();
+    if (!this.raf && !this.isAnimating(performance.now())) this.lastFrame = 0;
+  };
  
   render(): void {
     if (this.destroyed || !this.dirty) return;
@@ -159,22 +320,35 @@ export class BoardView {
     ctx.fillStyle = this.theme.background;
     ctx.fillRect(0, 0, width, height);
  
+    this.frameNow = performance.now();
     this.drawGrid();
- 
+    this.drawDent();
+
     if (this.game) {
-      this.drawMoves(this.game.moves());
       this.drawLastMove(this.game.lastMove);
+      this.drawMoves(this.game.moves());
+      this.drawRipples();
       this.drawWinLine(this.game.winLine);
+      this.drawConfetti();
     }
     this.drawAim();
+    this.kick();
   }
  
+  setTheme(theme: Theme): void {
+    this.assertAlive();
+    this.theme = theme;
+    this.dirty = true;
+    this.render();
+  }
+
   setInputEnabled(on: boolean): void {
     this.assertAlive();
     this.inputEnabled = on;
     if (!on) {
       this.aimedCell = null;
       this.pendingTap = null;
+      this.dent = null;
     }
     this.dirty = true;
     this.render();
@@ -192,6 +366,8 @@ export class BoardView {
   destroy(): void {
     if (this.destroyed) return;
     this.destroyed = true;
+    if (this.raf) cancelAnimationFrame(this.raf);
+    this.raf = 0;
     this.resizeObserver?.disconnect();
     this.resizeObserver = null;
  
@@ -270,9 +446,13 @@ export class BoardView {
     if (this.pointers.size === 0) {
       this.gestureMoved = false;
       this.dragLast = point;
+      this.velocity = { x: 0, y: 0 };
+      this.lastMoveTime = performance.now();
+      this.startDent(point);
     } else {
       this.gestureMoved = true;
       this.pendingTap = null;
+      this.dent = null;
     }
  
     this.pointers.set(event.pointerId, {
@@ -305,6 +485,7 @@ export class BoardView {
       DRAG_THRESHOLD
     ) {
       this.gestureMoved = true;
+      if (this.dent && !this.dent.hold) this.dent = null;
     }
  
     pointer.x = point.x;
@@ -313,9 +494,18 @@ export class BoardView {
     if (this.pointers.size >= 2) {
       this.updatePinch();
     } else if (this.pointers.size === 1 && this.dragLast) {
-      this.offsetX += point.x - this.dragLast.x;
-      this.offsetY += point.y - this.dragLast.y;
+      const dx = point.x - this.dragLast.x;
+      const dy = point.y - this.dragLast.y;
+      this.offsetX += dx;
+      this.offsetY += dy;
       this.dragLast = point;
+      const nowMs = performance.now();
+      const dtMs = Math.max(1, nowMs - this.lastMoveTime);
+      this.lastMoveTime = nowMs;
+      this.velocity = {
+        x: this.velocity.x * 0.6 + (dx / dtMs) * 0.4,
+        y: this.velocity.y * 0.6 + (dy / dtMs) * 0.4,
+      };
     }
  
     this.dirty = true;
@@ -388,6 +578,8 @@ export class BoardView {
     }
  
     if (wasTap && this.inputEnabled) this.handleTap(point, pointer.pointerType);
+    this.finishDent(wasTap);
+    this.finishDrag(wasSinglePointer && this.gestureMoved && this.pointerCount() === 0);
     if (this.pointers.size === 0) this.gestureMoved = false;
  
     this.dirty = true;
@@ -397,6 +589,7 @@ export class BoardView {
   private handlePointerCancel(event: PointerEvent): void {
     this.pointers.delete(event.pointerId);
     this.pendingTap = null;
+    this.dent = null;
     this.dragLast = null;
     this.gestureMoved = true;
     this.dirty = true;
@@ -489,6 +682,7 @@ export class BoardView {
  
   private drawMoves(moves: readonly Move[]): void {
     const radius = this.cellSize * 0.34;
+    const now = this.frameNow;
     for (const move of moves) {
       const point = this.cellToScreen(move);
       if (
@@ -497,38 +691,77 @@ export class BoardView {
         point.y + radius < 0 ||
         point.y - radius > this.height
       ) continue;
-      this.drawStone(move.player, point.x, point.y, radius);
+
+      let scale = 1;
+      let alpha = 1;
+      if (this.effects) {
+        const key = cellKey(move.x, move.y);
+        const info = this.appear.get(key);
+        if (info) {
+          scale = appearScale(now - info.start);
+          alpha = appearAlpha(now - info.start);
+        }
+        const index = this.winIndex.get(key);
+        if (index !== undefined && this.winStart !== null) {
+          scale *= winBounceScale(now - this.winStart, index);
+        }
+      }
+      this.drawStone(move.player, point.x, point.y, radius, scale, alpha);
     }
   }
- 
-  private drawStone(
+
+  private strokeShape(
     player: 'X' | 'O',
     x: number,
     y: number,
     radius: number,
   ): void {
     const { ctx } = this;
-    ctx.save();
-    ctx.strokeStyle = player === 'X' ? this.theme.x : this.theme.o;
-    ctx.lineWidth = Math.max(2, this.cellSize * 0.075);
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
- 
+    ctx.beginPath();
     if (player === 'X') {
-      ctx.beginPath();
       ctx.moveTo(x - radius, y - radius);
       ctx.lineTo(x + radius, y + radius);
       ctx.moveTo(x + radius, y - radius);
       ctx.lineTo(x - radius, y + radius);
-      ctx.stroke();
     } else {
-      ctx.beginPath();
       ctx.arc(x, y, radius, 0, Math.PI * 2);
-      ctx.stroke();
     }
+    ctx.stroke();
+  }
+
+  private drawStone(
+    player: 'X' | 'O',
+    x: number,
+    y: number,
+    radius: number,
+    scale = 1,
+    alpha = 1,
+  ): void {
+    const { ctx } = this;
+    const r = radius * scale;
+    const lineWidth = Math.max(2, this.cellSize * 0.075);
+    ctx.save();
+    ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+
+    if (this.effects) {
+      // Рельеф: тёмная кромка снизу-справа и светлый блик сверху-слева.
+      const o = Math.max(1, this.cellSize * 0.032);
+      ctx.strokeStyle = 'rgba(0, 0, 0, 0.30)';
+      ctx.lineWidth = lineWidth + 1;
+      this.strokeShape(player, x + o, y + o, r);
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.38)';
+      ctx.lineWidth = Math.max(1, lineWidth * 0.55);
+      this.strokeShape(player, x - o * 0.7, y - o * 0.7, r);
+    }
+
+    ctx.strokeStyle = player === 'X' ? this.theme.x : this.theme.o;
+    ctx.lineWidth = lineWidth;
+    this.strokeShape(player, x, y, r);
     ctx.restore();
   }
- 
+
   private drawLastMove(move: Move | null): void {
     if (!move) return;
     const point = this.cellToScreen(move);
@@ -538,7 +771,7 @@ export class BoardView {
       point.y < -this.cellSize ||
       point.y > this.height + this.cellSize
     ) return;
- 
+
     const { ctx } = this;
     ctx.save();
     ctx.fillStyle = this.theme.last;
@@ -546,9 +779,64 @@ export class BoardView {
     ctx.arc(point.x, point.y, this.cellSize * 0.45, 0, Math.PI * 2);
     ctx.fill();
     ctx.restore();
-    this.drawStone(move.player, point.x, point.y, this.cellSize * 0.34);
   }
- 
+
+  private drawDent(): void {
+    const dent = this.dent;
+    if (!dent || !this.effects) return;
+    const now = this.frameNow;
+    let depth = dentDepth(now - dent.start) * (dent.hold ? 0.6 : 1);
+    if (dent.release !== null) {
+      depth *= 1 - clamp01((now - dent.release) / DENT_RELEASE_MS);
+    }
+    if (depth <= 0.01) return;
+
+    const p = this.cellToScreen(dent.cell);
+    const r = this.cellSize * 0.44;
+    const { ctx } = this;
+    ctx.save();
+    const gradient = ctx.createRadialGradient(p.x, p.y, r * 0.1, p.x, p.y, r);
+    gradient.addColorStop(0, `rgba(0, 0, 0, ${0.5 * depth})`);
+    gradient.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    ctx.fillStyle = gradient;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.lineWidth = Math.max(1.5, this.cellSize * 0.05);
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = `rgba(0, 0, 0, ${0.6 * depth})`;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, r * 0.92, Math.PI * 0.75, Math.PI * 1.75);
+    ctx.stroke();
+    ctx.strokeStyle = `rgba(255, 255, 255, ${0.6 * depth})`;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, r * 0.92, -Math.PI * 0.25, Math.PI * 0.75);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  private drawRipples(): void {
+    if (!this.effects || this.appear.size === 0) return;
+    const { ctx } = this;
+    const now = this.frameNow;
+    ctx.save();
+    ctx.lineWidth = Math.max(1.5, this.cellSize * 0.04);
+    for (const [key, info] of this.appear) {
+      const t = (now - info.start) / RIPPLE_MS;
+      if (t <= 0 || t >= 1) continue;
+      const [kx, ky] = key.split(',').map(Number);
+      if (kx === undefined || ky === undefined) continue;
+      const p = this.cellToScreen({ x: kx, y: ky });
+      ctx.globalAlpha = 0.45 * (1 - t);
+      ctx.strokeStyle = info.player === 'X' ? this.theme.x : this.theme.o;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, this.cellSize * (0.3 + 0.6 * easeOutCubic(t)), 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
   private drawWinLine(line: readonly Cell[] | null): void {
     if (!line || line.length < 2) return;
     const firstCell = line[0];
@@ -557,18 +845,91 @@ export class BoardView {
     const first = this.cellToScreen(firstCell);
     const last = this.cellToScreen(lastCell);
     const { ctx } = this;
- 
+
+    let progress = 1;
+    if (this.effects && this.winStart !== null) {
+      progress = easeOutCubic((this.frameNow - this.winStart) / WIN_LINE_MS);
+    }
+    const endX = first.x + (last.x - first.x) * progress;
+    const endY = first.y + (last.y - first.y) * progress;
+
     ctx.save();
     ctx.strokeStyle = this.theme.win;
     ctx.lineWidth = Math.max(3, this.cellSize * 0.11);
     ctx.lineCap = 'round';
+    if (this.effects) {
+      ctx.shadowColor = this.theme.win;
+      ctx.shadowBlur = this.cellSize * 0.3;
+    }
     ctx.beginPath();
     ctx.moveTo(first.x, first.y);
-    ctx.lineTo(last.x, last.y);
+    ctx.lineTo(endX, endY);
     ctx.stroke();
     ctx.restore();
   }
- 
+
+  private drawConfetti(): void {
+    if (!this.effects || this.winStart === null || this.particles.length === 0) return;
+    const elapsed = this.frameNow - this.winStart;
+    if (elapsed < WIN_LINE_MS * 0.5 || elapsed > CONFETTI_MS) return;
+    const local = elapsed - WIN_LINE_MS * 0.5;
+    const colors = [this.theme.x, this.theme.o, this.theme.win, this.theme.hover];
+    const { ctx } = this;
+    ctx.save();
+    for (const particle of this.particles) {
+      const state = particleAt(particle, local);
+      if (state.alpha <= 0) continue;
+      const screen = this.cellToScreen({ x: state.x, y: state.y });
+      const size = particle.size * this.cellSize;
+      ctx.globalAlpha = state.alpha;
+      ctx.fillStyle = colors[particle.color % colors.length] ?? this.theme.win;
+      ctx.translate(screen.x, screen.y);
+      ctx.rotate(state.angle);
+      ctx.fillRect(-size / 2, -size / 4, size, size / 2);
+      ctx.rotate(-state.angle);
+      ctx.translate(-screen.x, -screen.y);
+    }
+    ctx.restore();
+  }
+
+  private pointerCount(): number {
+    return this.pointers.size;
+  }
+
+  private startDent(point: Point): void {
+    if (!this.effects || !this.inputEnabled) return;
+    if (!this.game || this.game.status !== 'playing') return;
+    const cell = this.screenToCell(point);
+    if (this.game.getCell(cell.x, cell.y) !== null) return;
+    this.dent = { cell, start: performance.now(), hold: false, release: null };
+    this.dirty = true;
+  }
+
+  private finishDent(wasTap: boolean): void {
+    const dent = this.dent;
+    if (!dent) return;
+    const now = performance.now();
+    if (wasTap && this.aimedCell && this.sameCell(this.aimedCell, dent.cell)) {
+      // Первое касание на телефоне: клетка «продавлена» и ждёт подтверждения.
+      dent.hold = true;
+      dent.release = null;
+    } else {
+      dent.release = now;
+    }
+  }
+
+  private finishDrag(wasDrag: boolean): void {
+    if (!this.effects || !wasDrag) {
+      this.velocity = { x: 0, y: 0 };
+      return;
+    }
+    const idle = performance.now() - this.lastMoveTime;
+    const speed = Math.hypot(this.velocity.x, this.velocity.y);
+    if (idle > 80 || speed < INERTIA_MIN_SPEED) {
+      this.velocity = { x: 0, y: 0 };
+    }
+  }
+
   private drawAim(): void {
     if (!this.aimedCell || !this.inputEnabled) return;
     const point = this.cellToScreen(this.aimedCell);
@@ -585,4 +946,14 @@ export class BoardView {
   }
 }
 
-
+function prefersReducedMotion(): boolean {
+  try {
+    return (
+      typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    );
+  } catch {
+    return false;
+  }
+}
