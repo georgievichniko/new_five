@@ -471,3 +471,20 @@
     }
   }
 }
+
+/* Окно «Как играть» */
+.app-ui .game-toolbar-actions { display: flex; flex: 0 0 auto; align-items: center; gap: 8px; }
+.app-ui .howto-help-button { width: 44px; min-width: 44px; padding: 8px; border-color: var(--accent); color: var(--accent); font-weight: 800; text-align: center; }
+.app-ui .modal-card--howto { display: flex; flex-direction: column; width: min(100%, 520px); max-height: 100%; min-height: 0; overflow: hidden; padding: 22px; }
+.app-ui .modal-card--howto .modal-title { flex: 0 0 auto; margin-bottom: 14px; }
+.app-ui .howto-content { flex: 1 1 auto; min-height: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; padding-right: 4px; overflow-wrap: anywhere; }
+.app-ui .howto-section { margin: 0 0 16px; }
+.app-ui .howto-section h3 { margin: 0 0 6px; color: var(--accent); font-size: 1rem; line-height: 1.35; }
+.app-ui .howto-section p, .app-ui .howto-section li { margin: 0; font-size: 0.92rem; line-height: 1.55; }
+.app-ui .howto-section ul { display: grid; gap: 8px; margin: 0; padding-left: 20px; }
+.app-ui .modal-card--howto > button { flex: 0 0 auto; margin-top: 12px; }
+@media (max-width: 359px) {
+  .app-ui .game-toolbar-actions { gap: 4px; }
+  .app-ui .game-toolbar-actions button { padding-right: 7px; padding-left: 7px; font-size: 12px; }
+  .app-ui .modal-card--howto { padding: 16px; }
+}
