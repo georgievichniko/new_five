@@ -13,6 +13,7 @@ const ALLOWED_EXTERNAL_URLS = [];
 
 const nameIdx = process.argv.indexOf('--name');
 const TARGET = nameIdx > 0 ? process.argv[nameIdx + 1] : '';
+const REQUIRE_OWNER = process.argv.includes('--require-owner');
 const ARCHIVE_PREFIX = TARGET ? `five-in-row-${TARGET}-` : 'five-in-row-';
 
 function fail(message) {
@@ -62,6 +63,15 @@ function validateTextFile(filePath) {
     throw new Error(
       `${relativePath}: найден абсолютный путь /assets`,
     );
+  }
+
+  if (TARGET === 'vk') {
+    // VK 4.1.8 / 4.2.6: в игре не должно быть упоминаний других платформ.
+    const other = content.match(/Яндекс|Yandex|YaGames|sdk\.js/i);
+    if (other) throw new Error(`${relativePath}: в VK-сборке найдено упоминание другой платформы: ${other[0]}`);
+  }
+  if (REQUIRE_OWNER && content.includes('ПОДСТАВИТЬ')) {
+    throw new Error(`${relativePath}: не заполнены реквизиты владельца (src/legal/owner.ts)`);
   }
 
   const externalUrls = content.match(/https?:\/\/[^\s"'<>`)}\]]+/gi) ?? [];

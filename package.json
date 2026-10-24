@@ -9,6 +9,8 @@
     "build:single": "node scripts/build-single.mjs",
     "dev": "vite",
     "build": "vite build --mode production",
+    "build:vk": "vite build --mode vk",
+    "pack:vk": "npm run build:vk && node scripts/pack.mjs --name vk --require-owner",
     "build:yandex": "vite build --mode yandex",
     "pack:yandex": "npm run build:yandex && node scripts/pack.mjs --name yandex",
     "preview": "vite preview",
@@ -20,5 +22,8 @@
     "vite": "^5.4.11",
     "vitest": "^2.1.8",
     "yazl": "^3.3.1"
+  },
+  "dependencies": {
+    "@vkontakte/vk-bridge": "^3.0.2"
   }
 }

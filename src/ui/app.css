@@ -488,3 +488,6 @@
   .app-ui .game-toolbar-actions button { padding-right: 7px; padding-left: 7px; font-size: 12px; }
   .app-ui .modal-card--howto { padding: 16px; }
 }
+
+.app-ui .agreement-p { margin: 0 0 10px; font-size: 0.88rem; line-height: 1.5; }
+.app-ui .howto-section .ui-button--small { margin-top: 8px; }

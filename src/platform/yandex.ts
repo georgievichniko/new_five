@@ -135,6 +135,12 @@ export class YandexPlatform implements Platform {
 
   language(): Lang { return this.lang; }
 
+  requiresAgreement(): boolean { return false; }
+
+  agreementDocs(): never[] { return []; }
+
+  acceptAgreement(): void { /* не требуется */ }
+
   private showAd(kind: 'interstitial' | 'rewarded'): Promise<boolean> {
     const sdk = this.sdk;
     if (!sdk || this.adOpen) return Promise.resolve(false);

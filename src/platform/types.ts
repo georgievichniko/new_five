@@ -2,6 +2,8 @@
 // Единый слой над платформами (обычный запуск, Яндекс Игры, VK Mini Apps).
 // Игра знает только этот интерфейс; SDK платформ живут в своих адаптерах.
 
+import type { AgreementDoc } from '../ui/AppUI';
+
 export type Lang = 'ru' | 'en';
 export type PlatformId = 'web' | 'yandex' | 'vk';
 
@@ -40,6 +42,12 @@ export interface Platform {
   /** Асинхронная подготовка (SDK, загрузка сохранений). Вызвать один раз до запуска игры. */
   init(): Promise<void>;
   language(): Lang;
+  /** Нужно ли до начала игры принять соглашение и политику (VK 1.1.4). */
+  requiresAgreement(): boolean;
+  /** Тексты для окна принятия (пусто, если принятие не требуется). */
+  agreementDocs(): AgreementDoc[];
+  /** Игрок принял соглашение — запомнить. */
+  acceptAgreement(): void;
   readonly storage: KeyValueStorage;
   readonly ads: Ads;
   readonly lifecycle: Lifecycle;
