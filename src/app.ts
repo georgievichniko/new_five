@@ -232,6 +232,7 @@ ui = new AppUI(
       ensureBoard();
       if (!continueGame()) startGame();
     },
+    onAgreementAccept: () => platform.acceptAgreement(),
     onModeChange: (m) => {
       mode = m;
       try { store.set('five.mode', m); } catch { /* ignore */ }
@@ -267,5 +268,6 @@ ui.setSound(sound.isEnabled());
 refreshUndoLabel();
 ui.setContinueVisible(parseSave(readSave()) !== null);
 ui.showScreen('menu');
+if (platform.requiresAgreement()) ui.showAgreement(platform.agreementDocs());
 (window as unknown as { __game: unknown }).__game = { game, turns };
 }

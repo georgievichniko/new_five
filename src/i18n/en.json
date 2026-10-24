@@ -63,5 +63,9 @@
   "howto_tips_title": "Tips",
   "howto_tips_text": "Watch your own line and your opponent's chances to make five in a row. Move and zoom the board to inspect different areas.",
   "howto_close": "Got it",
-  "undo_rewarded": "Undo ▶ video"
+  "undo_rewarded": "Undo ▶ video",
+  "agreement_title": "Before you start",
+  "agreement_accept": "I accept",
+  "agreement_read": "Read in full",
+  "agreement_back": "Back to summary"
 }

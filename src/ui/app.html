@@ -59,6 +59,15 @@
     </section>
   </section>
 
+  <section class="modal-layer" data-modal="agreement" hidden>
+    <div class="modal-backdrop" data-action="ignore-backdrop"></div>
+    <section class="modal-card modal-card--howto" role="dialog" aria-modal="true" aria-labelledby="agreement-title" tabindex="-1">
+      <h2 class="modal-title" id="agreement-title" data-i18n="agreement_title"></h2>
+      <div class="howto-content" data-agreement-body></div>
+      <button class="ui-button ui-button--primary" type="button" data-action="agreement-accept" data-i18n="agreement_accept"></button>
+    </section>
+  </section>
+
   <section class="modal-layer" data-modal="howto" hidden>
     <div class="modal-backdrop" data-action="ignore-backdrop"></div>
     <section class="modal-card modal-card--howto" role="dialog" aria-modal="true" aria-labelledby="howto-title" tabindex="-1">

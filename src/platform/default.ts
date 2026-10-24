@@ -60,4 +60,12 @@ export class DefaultPlatform implements Platform {
   language(): Lang {
     return this.lang;
   }
+
+  requiresAgreement(): boolean {
+    return false;
+  }
+
+  agreementDocs(): never[] { return []; }
+
+  acceptAgreement(): void { /* не требуется */ }
 }
