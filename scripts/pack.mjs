@@ -11,7 +11,9 @@ const DIST_DIR = path.join(ROOT_DIR, 'dist');
 // Добавлять только осознанно согласованные исключения.
 const ALLOWED_EXTERNAL_URLS = [];
 
-const ARCHIVE_PREFIX = 'five-in-row-';
+const nameIdx = process.argv.indexOf('--name');
+const TARGET = nameIdx > 0 ? process.argv[nameIdx + 1] : '';
+const ARCHIVE_PREFIX = TARGET ? `five-in-row-${TARGET}-` : 'five-in-row-';
 
 function fail(message) {
   console.error(`Ошибка упаковки: ${message}`);

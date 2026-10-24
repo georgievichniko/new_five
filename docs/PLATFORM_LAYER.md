@@ -16,3 +16,12 @@
 - Яндекс: `YaGames.init()` в `init()`, `getPlayer().getData()` → кэш для `storage`; `LoadingAPI.ready()`, `GameplayAPI.start/stop`, `game_api_pause/resume` → `emitPause`; `/sdk.js` только в яндекс-сборке.
 - VK: `bridge.send('VKWebAppInit')` в `init()`; реклама через VK Bridge; язык по умолчанию ru; без упоминаний других платформ.
 - Выбор адаптера — в `createPlatform()` по `VITE_PLATFORM`.
+
+## Яндекс-адаптер (src/platform/yandex.ts) — готов
+- Сборка: `npm run build:yandex` (режим `yandex`: в `<head>` добавляется `<script src="/sdk.js">`, `createPlatform()` возвращает `YandexPlatform`). Архив: `npm run pack:yandex` → `five-in-row-yandex-<версия>.zip`. Обычная `npm run build` SDK не содержит.
+- `init()`: `YaGames.init()` (таймаут 8 с), язык из `environment.i18n.lang`, данные игрока `getPlayer().getData(['five'])`. Если игрок недоступен — игра работает, сохранения живут до закрытия страницы. Ошибка init не блокирует запуск (см. main.ts).
+- Хранилище: кэш в памяти, `player.setData({five: …}, false)` с задержкой 0,8 с и при скрытии вкладки.
+- `lifecycle`: `LoadingAPI.ready()` после запуска, `GameplayAPI.start/stop` без дублей, `game_api_pause/resume` → пауза звука; во время рекламы тоже пауза.
+- Реклама: между партиями (кнопка «Новая игра» / «Сыграть ещё» после сыгранной партии) — `showFullscreenAdv`; отмена хода против компьютера — `showRewardedVideo` (кнопка подписана «Отменить ход ▶ видео»); в режиме «вдвоём» отмена бесплатная. Ошибка рекламы = «не показана», игру не блокирует (отмена хода в этом случае не выполняется).
+- Проверено: тесты на моке SDK (7), прогон в Chromium с поддельным `/sdk.js` (ready/start/stop/inter/rewarded в правильном порядке, setData вызывается).
+- НЕ проверено на настоящей платформе: черновик в консоли Яндекса, поведение реального SDK (тайминги, автопоказ рекламы при старте), интервал между показами.
