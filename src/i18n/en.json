@@ -62,5 +62,6 @@
   "howto_mode_local": "Two players: take turns on the same device.",
   "howto_tips_title": "Tips",
   "howto_tips_text": "Watch your own line and your opponent's chances to make five in a row. Move and zoom the board to inspect different areas.",
-  "howto_close": "Got it"
+  "howto_close": "Got it",
+  "undo_rewarded": "Undo ▶ video"
 }

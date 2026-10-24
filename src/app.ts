@@ -142,7 +142,7 @@ function ensureBoard(): void {
   board = new BoardView(canvas, { onCellConfirm: (c) => turns.humanMove(c.x, c.y) }, { confirmTap: true, theme: boardTheme() });
 }
 
-function startGame(): void {
+function beginGame(): void {
   turns.mode = mode;
   turns.newGame();
   knownMoveCount = 0;
@@ -151,6 +151,7 @@ function startGame(): void {
   board?.setInputEnabled(true);
   board?.resetCamera();
   ui.setUndoEnabled(false);
+  refreshUndoLabel();
   writeSave();
   platform.lifecycle.gameplayStart();
 }
@@ -171,10 +172,53 @@ function continueGame(): boolean {
   board?.setInputEnabled(true);
   board?.resetCamera();
   ui.setUndoEnabled(true);
+  refreshUndoLabel();
   refreshStatus();
   turns.resume();
   platform.lifecycle.gameplayStart();
   return true;
+}
+
+function refreshUndoLabel(): void {
+  ui.setUndoRewarded(turns.mode === 'computer' && platform.ads.rewardedAvailable());
+}
+
+/** Новая партия. Если предыдущая была сыграна — между партиями показываем рекламу платформы. */
+let starting = false;
+function startGame(): void {
+  if (starting) return;
+  const played = game.moves().length > 0;
+  if (!played) { beginGame(); return; }
+  starting = true;
+  platform.lifecycle.gameplayStop();
+  board?.setInputEnabled(false);
+  ui.showResult(null, turns.human);
+  void platform.ads.showInterstitial().then(() => {
+    starting = false;
+    beginGame();
+  });
+}
+
+/** Отмена хода против компьютера — за просмотр рекламы с наградой (если платформа её даёт). */
+let undoing = false;
+function undoMove(): void {
+  if (undoing) return;
+  const paid = turns.mode === 'computer' && platform.ads.rewardedAvailable();
+  const apply = (): void => {
+    if (turns.undo()) {
+      board?.setInputEnabled(true);
+      ui.showResult(null, turns.human);
+      platform.lifecycle.gameplayStart();
+    }
+  };
+  if (!paid) { apply(); return; }
+  undoing = true;
+  platform.lifecycle.gameplayStop();
+  void platform.ads.showRewarded().then((ok) => {
+    undoing = false;
+    if (ok) apply();
+    else if (game.status === 'playing') platform.lifecycle.gameplayStart();
+  });
 }
 
 ui = new AppUI(
@@ -192,13 +236,7 @@ ui = new AppUI(
       mode = m;
       try { store.set('five.mode', m); } catch { /* ignore */ }
     },
-    onUndo: () => {
-      if (turns.undo()) {
-        board?.setInputEnabled(true);
-        ui.showResult(null, turns.human);
-        platform.lifecycle.gameplayStart();
-      }
-    },
+    onUndo: undoMove,
     onNewGame: startGame,
     onDifficultyChange: (level: Difficulty) => {
       difficulty = level;
@@ -226,6 +264,7 @@ ui.setTheme('neon');
 ui.setDifficulty(difficulty);
 ui.setMode(mode);
 ui.setSound(sound.isEnabled());
+refreshUndoLabel();
 ui.setContinueVisible(parseSave(readSave()) !== null);
 ui.showScreen('menu');
 (window as unknown as { __game: unknown }).__game = { game, turns };

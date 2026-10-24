@@ -219,6 +219,13 @@ export class AppUI {
     this.root.querySelector<HTMLElement>('[data-continue]')?.toggleAttribute('hidden', !visible);
   }
 
+  /** Подпись кнопки отмены: с пометкой «видео», если отмена даётся за рекламу. */
+  setUndoRewarded(rewarded: boolean): void {
+    if (this.destroyed) return;
+    const button = this.root.querySelector<HTMLButtonElement>('[data-undo]');
+    if (button) button.textContent = this.t(rewarded ? 'undo_rewarded' : 'undo');
+  }
+
   setUndoEnabled(enabled: boolean): void {
     if (this.destroyed) return;
     const button = this.root.querySelector<HTMLButtonElement>('[data-undo]');
