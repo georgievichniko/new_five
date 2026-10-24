@@ -9,7 +9,8 @@ const DIST_DIR = path.join(ROOT_DIR, 'dist');
 
 // По умолчанию внешние URL запрещены.
 // Добавлять только осознанно согласованные исключения.
-const ALLOWED_EXTERNAL_URLS = [];
+// Пространство имён SVG в встроенных data:-картинках — не сетевой запрос.
+const ALLOWED_EXTERNAL_URLS = ['http://www.w3.org/2000/svg'];
 
 const nameIdx = process.argv.indexOf('--name');
 const TARGET = nameIdx > 0 ? process.argv[nameIdx + 1] : '';
@@ -77,7 +78,7 @@ function validateTextFile(filePath) {
   const externalUrls = content.match(/https?:\/\/[^\s"'<>`)}\]]+/gi) ?? [];
 
   for (const url of externalUrls) {
-    const normalized = url.replace(/[.,;]+$/, '');
+    const normalized = url.replace(/%27.*$/, '').replace(/[.,;]+$/, '');
 
     const allowed = ALLOWED_EXTERNAL_URLS.some(
       (entry) => normalized === entry,

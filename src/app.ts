@@ -10,6 +10,7 @@ import { BoardView } from './ui/BoardView';
 import type { Theme as BoardTheme } from './ui/Theme';
 import appHtml from './ui/app.html?raw';
 import './ui/app.css';
+import './ui/themes.css';
 
 
 /** Запуск игры. Платформа к этому моменту уже прошла init(). */

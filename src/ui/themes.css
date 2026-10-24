@@ -1,0 +1,100 @@
+/* Темы: характер каждого оформления (Neon / Zen / Notebook). Только CSS и встроенные SVG, без внешних ресурсов.
+   Поле (canvas) рисует BoardView по переменным --bg/--grid/--x/--o/--accent — здесь его не меняем. */
+
+/* ===== общее ===== */
+.app-ui .menu-brand { margin-bottom: 20px; }
+.app-ui .game-mark { width: 64px; height: 64px; margin-bottom: 12px; font-size: 36px; }
+.app-ui .menu-title { margin: 0; font-size: 32px; line-height: 1.1; letter-spacing: -0.5px; }
+.app-ui .menu-subtitle { margin: 6px 0 0; font-size: 14px; opacity: 0.75; }
+.app-ui .btn-icon { width: 1.15em; height: 1.15em; margin-right: 8px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; vertical-align: -0.2em; }
+.app-ui .footer-actions { width: min(100%, 460px); }
+.app-ui .footer-actions .ui-button { white-space: nowrap; padding-inline: 8px; font-size: 0.95rem; }
+.app-ui .footer-actions .btn-icon { margin-right: 6px; }
+.app-ui .game-turn { display: flex; min-width: 0; align-items: center; gap: 10px; }
+.app-ui .turn-badge { position: relative; flex: 0 0 auto; width: 34px; height: 34px; border: 2px solid var(--grid); border-radius: 50%; background: var(--bg); }
+.app-ui .turn-badge[data-turn=""] { visibility: hidden; }
+.app-ui .turn-badge[data-turn="X"] { border-color: var(--x); }
+.app-ui .turn-badge[data-turn="O"] { border-color: var(--o); }
+.app-ui .turn-badge[data-turn="X"]::before, .app-ui .turn-badge[data-turn="X"]::after { content: ""; position: absolute; left: 50%; top: 50%; width: 16px; height: 3px; margin: -1.5px 0 0 -8px; border-radius: 2px; background: var(--x); transform: rotate(45deg); }
+.app-ui .turn-badge[data-turn="X"]::after { transform: rotate(-45deg); }
+.app-ui .turn-badge[data-turn="O"]::before { content: ""; position: absolute; left: 50%; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px; border: 3px solid var(--o); border-radius: 50%; }
+.app-ui .screen--game .board-area::after { content: ""; position: absolute; inset: 0; pointer-events: none; }
+
+/* ===== Neon Arena ===== */
+.app-ui[data-theme="neon"] .screen--menu {
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke-width='10' stroke-linecap='round'%3E%3Cpath d='M20 20L60 60M60 20L20 60' stroke='%2335f2ff' opacity='.55'/%3E%3Ccircle cx='88' cy='88' r='22' stroke='%23ff45c7' opacity='.55'/%3E%3C/g%3E%3C/svg%3E") 6% 92% / 90px no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke-width='10' stroke-linecap='round'%3E%3Cpath d='M20 20L60 60M60 20L20 60' stroke='%2335f2ff' opacity='.55'/%3E%3Ccircle cx='88' cy='88' r='22' stroke='%23ff45c7' opacity='.55'/%3E%3C/g%3E%3C/svg%3E") 94% 8% / 70px no-repeat,
+    radial-gradient(60% 50% at 50% 38%, rgb(53 242 255 / 16%), transparent 70%),
+    linear-gradient(rgb(38 49 74 / 55%) 1px, transparent 1px) 0 0 / 28px 28px,
+    linear-gradient(90deg, rgb(38 49 74 / 55%) 1px, transparent 1px) 0 0 / 28px 28px;
+}
+.app-ui[data-theme="neon"] .menu-panel { border-color: rgb(53 242 255 / 45%); background: rgb(17 26 44 / 92%); box-shadow: 0 0 0 1px rgb(53 242 255 / 20%), 0 0 36px rgb(53 242 255 / 18%), inset 0 0 40px rgb(53 242 255 / 6%); }
+.app-ui[data-theme="neon"] .game-mark { border-width: 3px; border-radius: 18px; text-shadow: 0 0 14px var(--accent); box-shadow: 0 0 18px rgb(53 242 255 / 55%), inset 0 0 14px rgb(53 242 255 / 25%); }
+.app-ui[data-theme="neon"] .menu-title { text-shadow: 0 0 22px rgb(53 242 255 / 45%); }
+.app-ui[data-theme="neon"] .ui-button--primary { box-shadow: 0 0 22px rgb(53 242 255 / 45%); }
+.app-ui[data-theme="neon"] .ui-button { border-color: rgb(53 242 255 / 40%); }
+.app-ui[data-theme="neon"] .ui-button--primary { border-color: var(--accent); }
+.app-ui[data-theme="neon"] .ui-button--choice[aria-pressed="true"] { box-shadow: 0 0 14px rgb(53 242 255 / 40%); }
+.app-ui[data-theme="neon"] .game-toolbar,
+.app-ui[data-theme="neon"] .game-footer { background: rgb(17 26 44 / 96%); border-color: rgb(53 242 255 / 22%); }
+.app-ui[data-theme="neon"] .screen--game .board-area::after { box-shadow: inset 0 0 0 2px rgb(53 242 255 / 35%), inset 0 0 36px rgb(53 242 255 / 14%), inset 0 0 70px rgb(255 69 199 / 8%); }
+.app-ui[data-theme="neon"] .turn-badge[data-turn="X"] { box-shadow: 0 0 12px rgb(53 242 255 / 55%); }
+.app-ui[data-theme="neon"] .turn-badge[data-turn="O"] { box-shadow: 0 0 12px rgb(255 69 199 / 55%); }
+.app-ui[data-theme="neon"] .modal-card { border-color: rgb(53 242 255 / 45%); box-shadow: 0 0 40px rgb(53 242 255 / 18%), 0 20px 70px rgb(0 0 0 / 50%); }
+
+/* ===== Zen Board ===== */
+.app-ui[data-theme="zen"] { font-family: "Noto Serif", Georgia, "Times New Roman", serif; }
+.app-ui[data-theme="zen"] button, .app-ui[data-theme="zen"] select { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+.app-ui[data-theme="zen"] .screen--menu {
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 120'%3E%3Cg fill='none' stroke='%234a4036' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M0 18C30 22 55 34 80 56S118 92 150 98'/%3E%3Cpath d='M52 38C58 22 70 12 88 8'/%3E%3Cpath d='M82 58C94 50 108 48 124 50'/%3E%3Cpath d='M104 78C108 66 118 58 132 54'/%3E%3C/g%3E%3Cg fill='%23c64032' opacity='.85'%3E%3Ccircle cx='88' cy='8' r='5'/%3E%3Ccircle cx='124' cy='50' r='5'/%3E%3Ccircle cx='132' cy='54' r='4'/%3E%3Ccircle cx='36' cy='28' r='4'/%3E%3Ccircle cx='150' cy='98' r='4'/%3E%3C/g%3E%3C/svg%3E") 0 0 / min(46vw, 240px) no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 120'%3E%3Ccircle cx='140' cy='38' r='20' fill='%23c64032' opacity='.85'/%3E%3Cpath d='M0 120L48 56L78 88L112 40L160 120Z' fill='%236b6359' opacity='.45'/%3E%3Cpath d='M60 120L104 70L140 104L176 74L200 120Z' fill='%234a4036' opacity='.55'/%3E%3C/svg%3E") 100% 100% / min(60vw, 320px) no-repeat,
+    var(--bg);
+}
+.app-ui[data-theme="zen"] .menu-panel { border-color: #d3c5ad; background: rgb(238 228 210 / 88%); box-shadow: 0 10px 40px rgb(74 64 54 / 14%); }
+.app-ui[data-theme="zen"] .game-mark { border-width: 2px; border-radius: 16px; border-color: var(--text); color: var(--text); }
+.app-ui[data-theme="zen"] .menu-title { font-weight: 600; letter-spacing: 0; }
+.app-ui[data-theme="zen"] .ui-button--primary { border-radius: 10px; color: #fff7ea; box-shadow: 0 2px 0 rgb(0 0 0 / 15%); }
+.app-ui[data-theme="zen"] .ui-button--choice[aria-pressed="true"] { background: var(--text); border-color: var(--text); color: var(--bg); }
+.app-ui[data-theme="zen"] .game-toolbar, .app-ui[data-theme="zen"] .game-footer { background: var(--panel); }
+.app-ui[data-theme="zen"] .screen--game .board-area::after {
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 120'%3E%3Cg fill='none' stroke='%234a4036' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M0 18C30 22 55 34 80 56S118 92 150 98'/%3E%3Cpath d='M52 38C58 22 70 12 88 8'/%3E%3Cpath d='M82 58C94 50 108 48 124 50'/%3E%3Cpath d='M104 78C108 66 118 58 132 54'/%3E%3C/g%3E%3Cg fill='%23c64032' opacity='.85'%3E%3Ccircle cx='88' cy='8' r='5'/%3E%3Ccircle cx='124' cy='50' r='5'/%3E%3Ccircle cx='132' cy='54' r='4'/%3E%3Ccircle cx='36' cy='28' r='4'/%3E%3Ccircle cx='150' cy='98' r='4'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 110px no-repeat, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 120'%3E%3Ccircle cx='140' cy='38' r='20' fill='%23c64032' opacity='.85'/%3E%3Cpath d='M0 120L48 56L78 88L112 40L160 120Z' fill='%236b6359' opacity='.45'/%3E%3Cpath d='M60 120L104 70L140 104L176 74L200 120Z' fill='%234a4036' opacity='.55'/%3E%3C/svg%3E") 100% 100% / 150px no-repeat;
+  opacity: 0.55;
+  box-shadow: inset 0 0 28px rgb(74 64 54 / 18%);
+}
+.app-ui[data-theme="zen"] .modal-card { background: #eee4d2; border-color: #d3c5ad; }
+
+/* ===== Notebook Plus ===== */
+.app-ui[data-theme="notebook"] { font-family: "Segoe Print", "Bradley Hand", "Chalkboard SE", "Comic Sans MS", "Marker Felt", cursive; }
+.app-ui[data-theme="notebook"] button, .app-ui[data-theme="notebook"] select { font-family: inherit; }
+.app-ui[data-theme="notebook"] .screen--menu {
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='34' viewBox='0 0 26 34'%3E%3Crect x='2' y='13' width='22' height='8' rx='4' fill='%235b6770'/%3E%3Crect x='2' y='13' width='22' height='3' rx='1.5' fill='%23aeb9c0'/%3E%3Ccircle cx='13' cy='17' r='3.2' fill='%2312303a' opacity='.5'/%3E%3C/svg%3E") 0 0 / 26px 34px repeat-x,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Cpath d='M24 0H0V24' fill='none' stroke='%238fb9d4' stroke-width='1' opacity='.45'/%3E%3C/svg%3E") 0 0 / 24px 24px,
+    var(--bg);
+}
+.app-ui[data-theme="notebook"] .menu-panel { margin-top: 20px; border: 2px solid #2a8f86; border-radius: 255px 18px 225px 18px / 18px 225px 18px 255px; background: rgb(255 250 240 / 88%); box-shadow: 3px 4px 0 rgb(18 169 156 / 25%); transform: rotate(-0.6deg); }
+.app-ui[data-theme="notebook"] .game-mark { border-radius: 50% 40% 55% 45%; border-width: 3px; transform: rotate(-6deg); }
+.app-ui[data-theme="notebook"] .menu-brand { position: relative; }
+.app-ui[data-theme="notebook"] .menu-brand::after { content: ""; position: absolute; right: 4px; top: 0; width: 38px; height: 38px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M20 4l4.5 11 11.5.8-8.9 7.4 2.9 11.3L20 28l-10 6.5 2.9-11.3L4 15.8l11.5-.8z' fill='none' stroke='%2312a99c' stroke-width='2.4' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat; transform: rotate(14deg); }
+.app-ui[data-theme="notebook"] .menu-title { transform: rotate(-2deg); font-weight: 700; }
+.app-ui[data-theme="notebook"] .ui-button { border-width: 2px; border-radius: 14px 6px 14px 8px / 8px 14px 6px 14px; }
+.app-ui[data-theme="notebook"] .ui-button--primary { color: #fff; box-shadow: 2px 3px 0 rgb(18 100 92 / 35%); }
+.app-ui[data-theme="notebook"] .game-toolbar {
+  min-height: 62px; padding-top: 14px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='34' viewBox='0 0 26 34'%3E%3Crect x='2' y='13' width='22' height='8' rx='4' fill='%235b6770'/%3E%3Crect x='2' y='13' width='22' height='3' rx='1.5' fill='%23aeb9c0'/%3E%3Ccircle cx='13' cy='17' r='3.2' fill='%2312303a' opacity='.5'/%3E%3C/svg%3E") 0 -6px / 26px 34px repeat-x, var(--panel);
+}
+.app-ui[data-theme="notebook"] .game-footer { background: var(--panel); }
+.app-ui[data-theme="notebook"] .screen--game .board-area::after { inset: 6px; border: 2px dashed rgb(18 169 156 / 55%); border-radius: 14px 6px 12px 8px; }
+.app-ui[data-theme="notebook"] .modal-card { background: #fffaf0; border: 2px solid #2a8f86; border-radius: 255px 18px 225px 18px / 18px 225px 18px 255px; padding: 28px; }
+.app-ui[data-theme="notebook"] .modal-title { transform: rotate(-1.5deg); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .app-ui[data-theme="neon"] .ui-button--primary { transition: box-shadow 160ms ease, transform 120ms ease; }
+  .app-ui .ui-button:active { transform: translateY(1px) scale(0.99); }
+}
+@media (max-width: 359px) {
+  .app-ui .menu-title { font-size: 26px; }
+  .app-ui .turn-badge { width: 28px; height: 28px; }
+}
