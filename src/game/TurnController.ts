@@ -5,7 +5,7 @@ export type GameMode = 'computer' | 'local';
 
 export interface TurnDeps {
   /** Выбор хода компьютера. */
-  choose(game: GameState, player: Player): Cell;
+  choose(game: GameState, player: Player): Cell | Promise<Cell>;
   /** Желаемая общая задержка ответа компьютера, мс (1000–3000). Только поведение UI. */
   delayMs(): number;
   setTimer(fn: () => void, ms: number): unknown;
@@ -123,17 +123,28 @@ export class TurnController {
     const epoch = this.epoch;
     this.setThinking(true);
     const started = this.deps.now();
-    const move = this.deps.choose(this.game, this.computer);
-    const wait = Math.max(0, this.deps.delayMs() - (this.deps.now() - started));
-    this.timer = this.deps.setTimer(() => {
-      this.timer = null;
-      if (epoch !== this.epoch || this.game.status !== 'playing') return;
-      const res = this.game.play(move.x, move.y);
-      this.setThinking(false);
-      if (!res.ok) return;
-      this.deps.onChange();
-      if (res.won) this.deps.onEnd(this.computer);
-    }, wait);
+    const chosen = this.deps.choose(this.game, this.computer);
+    const apply = (move: Cell): void => {
+      const wait = Math.max(0, this.deps.delayMs() - (this.deps.now() - started));
+      this.timer = this.deps.setTimer(() => {
+        this.timer = null;
+        if (epoch !== this.epoch || this.game.status !== 'playing') return;
+        const res = this.game.play(move.x, move.y);
+        this.setThinking(false);
+        if (!res.ok) return;
+        this.deps.onChange();
+        if (res.won) this.deps.onEnd(this.computer);
+      }, wait);
+    };
+    if (chosen instanceof Promise) {
+      void chosen.then((move) => {
+        // Пока считали, партию могли отменить/начать заново.
+        if (epoch !== this.epoch || this.game.status !== 'playing') return;
+        apply(move);
+      });
+    } else {
+      apply(chosen);
+    }
   }
 
   private setThinking(on: boolean): void {
