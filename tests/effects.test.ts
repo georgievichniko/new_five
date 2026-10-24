@@ -71,3 +71,28 @@ describe('effects', () => {
     expect(decayVelocity(-0.005, 16)).toBe(0);
   });
 });
+
+import { PULSE_MS, cellSeed, jitter, pulseAt } from '../src/ui/effects';
+
+describe('рукописная неровность и импульс', () => {
+  it('jitter детерминирован и лежит в [-1, 1]', () => {
+    for (let i = 0; i < 50; i += 1) {
+      const a = jitter(cellSeed(3, -7), i);
+      expect(a).toBe(jitter(cellSeed(3, -7), i));
+      expect(a).toBeGreaterThanOrEqual(-1);
+      expect(a).toBeLessThanOrEqual(1);
+    }
+  });
+  it('разные клетки дают разные зёрна и значения', () => {
+    expect(cellSeed(1, 2)).not.toBe(cellSeed(2, 1));
+    expect(jitter(cellSeed(1, 2), 0)).not.toBe(jitter(cellSeed(2, 1), 0));
+  });
+  it('pulseAt: растёт и гаснет, после PULSE_MS — null', () => {
+    expect(pulseAt(-1)).toBeNull();
+    expect(pulseAt(PULSE_MS)).toBeNull();
+    const a = pulseAt(100)!;
+    const b = pulseAt(600)!;
+    expect(b.grow).toBeGreaterThan(a.grow);
+    expect(b.alpha).toBeLessThan(a.alpha);
+  });
+});
