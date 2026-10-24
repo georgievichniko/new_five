@@ -80,6 +80,8 @@ function boardTheme(): BoardTheme {
     last: withAlpha(v('--accent'), '33'),
     win: v('--accent'),
     hover: withAlpha(v('--text'), '99'),
+    accent: v('--accent'),
+    style: ((t) => (t === 'neon' || t === 'zen' || t === 'notebook' ? t : 'plain'))(appRoot.dataset.theme),
   };
 }
 

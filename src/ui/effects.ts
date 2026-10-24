@@ -122,3 +122,26 @@ export function decayVelocity(velocity: number, dtMs: number): number {
   const next = velocity * Math.exp(-dtMs / 320);
   return Math.abs(next) < 0.01 ? 0 : next;
 }
+
+export const PULSE_MS = 900;
+
+/** Детерминированный «шум» в диапазоне [-1, 1] по целому зерну и номеру (для рукописной неровности). */
+export function jitter(seed: number, i: number): number {
+  let h = (Math.imul(seed | 0, 0x9e3779b1) ^ Math.imul(i + 1, 0x85ebca6b)) >>> 0;
+  h = Math.imul(h ^ (h >>> 15), 0x2c1b3c6d) >>> 0;
+  h = Math.imul(h ^ (h >>> 12), 0x297a2d39) >>> 0;
+  h = (h ^ (h >>> 15)) >>> 0;
+  return (h / 0xffffffff) * 2 - 1;
+}
+
+/** Зерно по координатам клетки. */
+export function cellSeed(x: number, y: number): number {
+  return (Math.imul(x, 73856093) ^ Math.imul(y, 19349663)) | 0;
+}
+
+/** Импульс подсветки последнего хода: радиус растёт от 0 до 1 за PULSE_MS, прозрачность падает от 1 до 0. */
+export function pulseAt(elapsedMs: number): { grow: number; alpha: number } | null {
+  if (elapsedMs < 0 || elapsedMs >= PULSE_MS) return null;
+  const t = elapsedMs / PULSE_MS;
+  return { grow: easeOutCubic(t), alpha: 1 - t };
+}
