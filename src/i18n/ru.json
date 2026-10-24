@@ -67,5 +67,7 @@
   "agreement_title": "Перед началом",
   "agreement_accept": "Принимаю условия",
   "agreement_read": "Читать полностью",
-  "agreement_back": "Назад к краткому виду"
+  "agreement_back": "Назад к краткому виду",
+  "game_title": "Пять в ряд",
+  "game_subtitle": "Бесконечные крестики-нолики"
 }
