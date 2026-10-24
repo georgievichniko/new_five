@@ -456,3 +456,18 @@
   opacity: 0.45;
   cursor: default;
 }
+
+/* Десктоп: длинная сторона активного поля не больше двух коротких (Яндекс Игры, п. 1.6.2.2). */
+@media (hover: hover) and (pointer: fine) {
+  @supports (width: 1cqh) {
+    .app-ui .board-area {
+      container-type: size;
+      justify-content: center;
+    }
+
+    .app-ui .game-canvas {
+      width: min(100%, 200cqh);
+      flex: 0 0 auto;
+    }
+  }
+}

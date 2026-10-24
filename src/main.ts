@@ -3,6 +3,7 @@ import { TurnController, type GameMode } from './game/TurnController';
 import { SAVE_KEY, parseSave, restoreInto, serializeGame } from './game/save';
 import ru from './i18n/ru.json';
 import en from './i18n/en.json';
+import { SoundManager } from './audio/SoundManager';
 import { AppUI, type Difficulty, type Theme as AppTheme } from './ui/AppUI';
 import { BoardView } from './ui/BoardView';
 import type { Theme as BoardTheme } from './ui/Theme';
@@ -22,6 +23,18 @@ try {
   const saved = localStorage.getItem('five.difficulty') as Difficulty | null;
   if (saved && DIFFICULTIES.includes(saved)) difficulty = saved;
 } catch { /* хранилище может быть недоступно */ }
+const sound = new SoundManager();
+try {
+  if (localStorage.getItem('five.sound') === 'off') sound.setEnabled(false);
+} catch { /* хранилище может быть недоступно */ }
+// Браузеры разрешают звук только после жеста пользователя.
+window.addEventListener('pointerdown', () => sound.unlock(), { capture: true });
+window.addEventListener('keydown', () => sound.unlock(), { capture: true });
+// Яндекс 1.3 / VK 2.2.5: при потере фокуса звук останавливается.
+document.addEventListener('visibilitychange', () => sound.setPaused(document.hidden));
+window.addEventListener('blur', () => sound.setPaused(true));
+window.addEventListener('focus', () => sound.setPaused(document.hidden));
+
 let mode: GameMode = 'computer';
 try {
   if (localStorage.getItem('five.mode') === 'local') mode = 'local';
@@ -88,7 +101,10 @@ const turns = new TurnController(game, {
   now: () => performance.now(),
   onChange: () => {
     const count = game.moves().length;
-    if (count > knownMoveCount) buzz(count % 2 === 1 ? 12 : 8);
+    if (count > knownMoveCount) {
+      buzz(count % 2 === 1 ? 12 : 8);
+      sound.play('place');
+    }
     knownMoveCount = count;
     board?.setGame(game);
     ui?.setUndoEnabled(count > 0);
@@ -104,6 +120,7 @@ const turns = new TurnController(game, {
     const local = turns.mode === 'local';
     const humanWon = local || winner === turns.human;
     buzz(humanWon ? [20, 40, 20, 40, 60] : [40, 60, 40]);
+    sound.play(humanWon ? 'win' : 'lose');
     if (local) ui.setStatus(winner === 'X' ? 'player_x_won' : 'player_o_won');
     else ui.setStatus(humanWon ? 'you_won' : 'computer_won');
     // Даём доиграть анимацию победы, прежде чем показать окно результата.
@@ -182,7 +199,11 @@ ui = new AppUI(
       difficulty = level;
       try { localStorage.setItem('five.difficulty', level); } catch { /* ignore */ }
     },
-    onSoundChange: () => {}, // звуков пока нет (задание E)
+    onSoundChange: (on: boolean) => {
+      sound.setEnabled(on);
+      if (on) { sound.unlock(); sound.play('ui'); }
+      try { localStorage.setItem('five.sound', on ? 'on' : 'off'); } catch { /* ignore */ }
+    },
     onThemeChange: (t: AppTheme) => {
       void t;
       requestAnimationFrame(() => board?.setTheme(boardTheme()));
@@ -199,6 +220,7 @@ appRoot.querySelector<HTMLElement>('.controls-hint--mouse')?.toggleAttribute('hi
 ui.setTheme('neon');
 ui.setDifficulty(difficulty);
 ui.setMode(mode);
+ui.setSound(sound.isEnabled());
 ui.setContinueVisible(parseSave(readSave()) !== null);
 ui.showScreen('menu');
 (window as unknown as { __game: unknown }).__game = { game, turns };
