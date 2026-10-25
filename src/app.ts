@@ -147,7 +147,7 @@ const turns = new TurnController(game, {
 function ensureBoard(): void {
   if (board) return;
   const canvas = appRoot.querySelector<HTMLCanvasElement>('[data-board]') as HTMLCanvasElement;
-  board = new BoardView(canvas, { onCellConfirm: (c) => turns.humanMove(c.x, c.y) }, { confirmTap: true, theme: boardTheme() });
+  board = new BoardView(canvas, { onCellConfirm: (c) => turns.humanMove(c.x, c.y) }, { confirmTap: false, theme: boardTheme() });
 }
 
 function beginGame(): void {
