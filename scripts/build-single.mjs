@@ -25,7 +25,7 @@ for (const f of res.outputFiles) {
 const html = `<!doctype html>
 <html lang="ru"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Пять в ряд</title>
+<title>Пять без края</title>
 <style>html,body{margin:0;height:100%}#app{height:100%}${css}</style></head>
 <body><div id="app"></div><script>${js.replace(/<\/script/gi, '<\\/script')}</script></body></html>`;
 writeFileSync('dist/index.html', html);

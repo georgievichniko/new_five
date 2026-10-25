@@ -2,7 +2,7 @@
 
 > Примечания Claude: у Nick есть российское юрлицо (разработчик/правообладатель — оно). Реквизиты и email подставить. Для Яндекса отдельное принятие документов не требуется, для VK (п. 1.1.4) — нужен экран принятия. В политике фраза «реклама с вознаграждением» верна только если она будет в игре.
 
-Ниже — черновики для игры «Пять в ряд» на Яндекс Играх и VK Mini Apps на русском и английском языках. Тексты основаны только на перечисленных фактах; неизвестные сведения оставлены в квадратных скобках.
+Ниже — черновики для игры «Пять без края» на Яндекс Играх и VK Mini Apps на русском и английском языках. Тексты основаны только на перечисленных фактах; неизвестные сведения оставлены в квадратных скобках.
 
 Важно: это проекты документов, а не юридическое заключение. Перед публикацией владелец должен проверить их у специалиста, в том числе с учётом правил обеих платформ и стран, в которых будет доступна игра.
 
@@ -18,7 +18,7 @@
 
 ## 1. Предмет соглашения
 
-Настоящее соглашение регулирует использование игры «Пять в ряд» — офлайн-игры в бесконечные крестики-нолики, в которой можно играть против компьютера или второго игрока на одном устройстве. Игра распространяется через платформы Яндекс Игры и VK Mini Apps.
+Настоящее соглашение регулирует использование игры «Пять без края» — офлайн-игры в бесконечные крестики-нолики, в которой можно играть против компьютера или второго игрока на одном устройстве. Игра распространяется через платформы Яндекс Игры и VK Mini Apps.
 
 ## 2. Условия использования
 
@@ -56,7 +56,7 @@
 
 ## 1. Общие положения
 
-Эта политика описывает обработку данных при использовании игры «Пять в ряд» на платформах Яндекс Игры и VK Mini Apps.
+Эта политика описывает обработку данных при использовании игры «Пять без края» на платформах Яндекс Игры и VK Mini Apps.
 
 ## 2. Какие данные обрабатываются
 
@@ -88,7 +88,7 @@
 
 **Пользовательское соглашение**
 
-Используя игру «Пять в ряд», вы соглашаетесь с условиями её использования. Игра предоставляется «как есть»; запрещены неразрешённое копирование материалов, взлом и вмешательство в работу игры. Настройки и незавершённая партия могут сохраняться в браузере или хранилище платформы. Подробности и контакт разработчика указаны в полном тексте соглашения.
+Используя игру «Пять без края», вы соглашаетесь с условиями её использования. Игра предоставляется «как есть»; запрещены неразрешённое копирование материалов, взлом и вмешательство в работу игры. Настройки и незавершённая партия могут сохраняться в браузере или хранилище платформы. Подробности и контакт разработчика указаны в полном тексте соглашения.
 
 **Политика конфиденциальности**
 
@@ -108,7 +108,7 @@
 
 ## 1. Scope
 
-These Terms govern the use of “Five in a Row,” an offline, infinite tic-tac-toe game in which users can play against the computer or another player on the same device. The game is distributed through Yandex Games and VK Mini Apps.
+These Terms govern the use of “Endless Five,” an offline, infinite tic-tac-toe game in which users can play against the computer or another player on the same device. The game is distributed through Yandex Games and VK Mini Apps.
 
 ## 2. Use of the Game
 
@@ -146,7 +146,7 @@ For questions about the Game or these Terms, contact: [EMAIL].
 
 ## 1. Overview
 
-This Policy describes data handling when using “Five in a Row” on Yandex Games and VK Mini Apps.
+This Policy describes data handling when using “Endless Five” on Yandex Games and VK Mini Apps.
 
 ## 2. Data Handled by the Game
 
@@ -176,7 +176,7 @@ Users can manage locally stored data through their browser or platform settings.
 
 **Terms of Use**
 
-By using “Five in a Row,” you agree to the Terms of Use. The Game is provided “as is”; unauthorized copying of materials, hacking, and interference with the Game are prohibited. Game settings and an unfinished game may be stored in your browser or in platform storage. The full Terms and the Developer’s contact details are provided in the complete document.
+By using “Endless Five,” you agree to the Terms of Use. The Game is provided “as is”; unauthorized copying of materials, hacking, and interference with the Game are prohibited. Game settings and an unfinished game may be stored in your browser or in platform storage. The full Terms and the Developer’s contact details are provided in the complete document.
 
 **Privacy Policy**
 
