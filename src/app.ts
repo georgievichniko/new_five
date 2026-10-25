@@ -257,7 +257,7 @@ ui = new AppUI(
       try { store.set('five.sound', on ? 'on' : 'off'); } catch { /* ignore */ }
     },
     onThemeChange: (t: AppTheme) => {
-      void t;
+      try { store.set('five.theme', t); } catch { /* ignore */ }
       requestAnimationFrame(() => board?.setTheme(boardTheme()));
     },
   },
@@ -269,7 +269,8 @@ const fine = window.matchMedia('(pointer: fine)').matches;
 appRoot.querySelector<HTMLElement>('.controls-hint:not(.controls-hint--mouse)')?.toggleAttribute('hidden', fine);
 appRoot.querySelector<HTMLElement>('.controls-hint--mouse')?.toggleAttribute('hidden', !fine);
 
-ui.setTheme('neon');
+const savedTheme = store.get('five.theme');
+ui.setTheme(savedTheme === 'neon' || savedTheme === 'notebook' ? savedTheme : 'zen');
 ui.setDifficulty(difficulty);
 ui.setMode(mode);
 ui.setSound(sound.isEnabled());

@@ -21,7 +21,10 @@
           <button class="ui-button ui-button--choice" type="button" data-action="set-difficulty" data-level="medium" aria-pressed="true" data-i18n="difficulty_medium"></button>
           <button class="ui-button ui-button--choice" type="button" data-action="set-difficulty" data-level="hard" aria-pressed="false" data-i18n="difficulty_hard"></button>
         </div>
-        <p class="difficulty-hint" data-difficulty-hint aria-live="polite"></p>
+        <div class="opponent-row">
+          <span class="opponent opponent--menu" aria-hidden="true"></span>
+          <p class="difficulty-hint" data-difficulty-hint aria-live="polite"></p>
+        </div>
       </div>
       <nav class="menu-actions" aria-label="" data-i18n-aria="settings">
         <button class="ui-button ui-button--primary" type="button" data-action="continue" data-continue data-i18n="continue" hidden></button>
@@ -37,6 +40,7 @@
       <div class="game-turn">
         <span class="turn-badge" data-turn-badge aria-hidden="true"></span>
         <p class="game-status" data-status role="status" aria-live="polite" aria-atomic="true"></p>
+        <span class="opponent opponent--mini" aria-hidden="true"></span>
       </div>
       <div class="game-toolbar-actions">
         <button class="ui-button ui-button--small howto-help-button" type="button" data-action="open-howto" data-i18n="howto_help" data-i18n-aria="howto_help_aria"></button>
@@ -61,6 +65,7 @@
   <section class="modal-layer" data-modal="result" hidden>
     <div class="modal-backdrop" data-action="ignore-backdrop"></div>
     <section class="modal-card" role="dialog" aria-modal="true" aria-labelledby="result-title" tabindex="-1">
+      <span class="opponent opponent--result" aria-hidden="true"></span>
       <h2 class="modal-title" id="result-title" data-result-title></h2>
       <button class="ui-button ui-button--primary" type="button" data-action="play-again" data-i18n="play_again"></button>
       <button class="ui-button" type="button" data-action="result-close" data-i18n="close"></button>
@@ -128,8 +133,8 @@
       <div class="setting-row">
         <label for="app-theme" data-i18n="theme"></label>
         <select class="ui-select" id="app-theme" data-action="change-theme">
-          <option value="neon">Neon</option>
           <option value="zen">Zen</option>
+          <option value="neon">Neon</option>
           <option value="notebook">Notebook</option>
         </select>
       </div>
