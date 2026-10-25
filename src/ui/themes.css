@@ -149,7 +149,7 @@
 .app-ui[data-theme="neon"] .game-footer { background: linear-gradient(110deg, #142940, #0a1124); border-color: #35f2ff50; }
 .app-ui[data-theme="zen"] .game-toolbar,
 .app-ui[data-theme="zen"] .game-footer { background: var(--ui-paper), linear-gradient(#eee1cd, #e1d1ba); border-color: #c4b29c; }
-.app-ui[data-theme="notebook"] .game-toolbar { padding-top: 15px; background: url("./art/notebook-spiral.webp") top left / 100% auto no-repeat, var(--ui-paper), var(--panel); border-color: #51adb4; }
+.app-ui[data-theme="notebook"] .game-toolbar { padding-top: 26px; background: url("./art/notebook-spiral.webp") top left / auto 34px repeat-x, var(--ui-paper), var(--panel); border-color: #51adb4; }
 .app-ui[data-theme="notebook"] .game-footer { background: var(--ui-paper), var(--panel); border-color: #51adb4; }
 .app-ui[data-theme="neon"] .game-turn,
 .app-ui[data-theme="zen"] .game-turn,
@@ -297,3 +297,19 @@
 
 .difficulty-hint { margin: 2px 0 0; font-size: 12px; line-height: 1.35; opacity: .85; min-height: 2.7em; text-align: center; }
 .difficulty-options .ui-button--choice { padding-inline: 4px; font-size: .9rem; min-width: 0; overflow-wrap: normal; }
+
+/* Широкий экран: вертикальные фоны не растягиваем на всю ширину */
+@media (min-aspect-ratio: 1/1) {
+  .app-ui[data-theme="zen"] .screen--menu {
+    background:
+      url("./art/zen-branch.webp") left top / clamp(260px, 30vw, 520px) auto no-repeat,
+      url("./art/zen-mountains.webp") right bottom / clamp(300px, 40vw, 720px) auto no-repeat,
+      var(--ui-paper) repeat, var(--bg);
+  }
+  .app-ui[data-theme="notebook"] .screen--menu {
+    background:
+      url("./art/notebook-spiral.webp") top left / auto 38px repeat-x,
+      url("./art/notebook-pencil.webp") right 2vw bottom 2vh / clamp(150px, 16vw, 260px) auto no-repeat,
+      var(--ui-paper) repeat, var(--bg);
+  }
+}
