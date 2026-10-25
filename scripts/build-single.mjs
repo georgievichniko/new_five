@@ -11,7 +11,8 @@ const res = await build({
   format: 'iife',
   target: 'es2020',
   minify: true,
-  loader: { '.html': 'text', '.json': 'json' },
+  define: { 'import.meta.env.MODE': JSON.stringify(process.env.MODE || 'production') },
+  loader: { '.html': 'text', '.json': 'json', '.svg': 'dataurl' },
   plugins: [{ name: 'raw-suffix', setup(b) { b.onResolve({ filter: /\?raw$/ }, (a) => ({ path: new URL(a.path.replace(/\?raw$/, ''), 'file://' + a.resolveDir + '/').pathname })); } }],
   logLevel: 'error',
 });

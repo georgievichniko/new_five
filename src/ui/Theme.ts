@@ -1,6 +1,13 @@
 // src/ui/Theme.ts
  
+/** Стиль отрисовки символов и подсветки последнего хода. */
+export type StoneStyle = 'plain' | 'neon' | 'zen' | 'notebook';
+
 export interface Theme {
+  /** Стиль символов (по умолчанию plain). */
+  readonly style?: StoneStyle;
+  /** Акцентный цвет для рамки и пульса последнего хода (по умолчанию — цвет win). */
+  readonly accent?: string;
   /** Фон игрового поля. */
   readonly background: string;
   /** Цвет линий сетки. */

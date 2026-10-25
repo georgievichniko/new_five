@@ -1,0 +1,301 @@
+/* Theme-only presentation. Board canvas is owned by BoardView. */
+.app-ui[data-theme="neon"],
+.app-ui[data-theme="zen"],
+.app-ui[data-theme="notebook"] {
+  --ui-depth: 0 5px 0 rgb(0 0 0 / 12%), 0 12px 26px rgb(0 0 0 / 9%);
+  --ui-paper: none;
+}
+.app-ui[data-theme="neon"] {
+  --bg: #070b18; --grid: #26314a; --x: #35f2ff; --o: #ff45c7;
+  --accent: #35f2ff; --panel: #111a2c; --text: #eaf4ff;
+  --ui-foreground: #eaf4ff; --ui-surface: #111a2c;
+  color-scheme: dark;
+}
+.app-ui[data-theme="zen"] {
+  --bg: #eee4d2; --grid: #c8bba5; --x: #211e1a; --o: #c64032;
+  --accent: #c64032; --panel: #e2d5c0; --text: #211e1a;
+  --ui-foreground: #211e1a; --ui-surface: #f2e7d6;
+  --ui-paper: url("./art/zen-paper.svg");
+  color-scheme: light;
+  font-family: Georgia, "Times New Roman", serif;
+}
+.app-ui[data-theme="notebook"] {
+  --bg: #fff3df; --grid: #dfd2bb; --x: #12a99c; --o: #f07864;
+  --accent: #12a99c; --panel: #f6e5cb; --text: #342f2c;
+  --ui-foreground: #342f2c; --ui-surface: #fff9ed;
+  --ui-paper: url("./art/notebook-paper.svg");
+  color-scheme: light;
+  font-family: "Segoe Print", "Bradley Hand", "Comic Sans MS", cursive;
+}
+.app-ui[data-theme="neon"] .screen--menu,
+.app-ui[data-theme="zen"] .screen--menu,
+.app-ui[data-theme="notebook"] .screen--menu { position: relative; isolation: isolate; }
+.app-ui[data-theme="neon"] .screen--menu {
+  background:
+    url("./art/neon-xo.svg") 5% 92% / clamp(75px, 18vw, 190px) auto no-repeat,
+    url("./art/neon-xo.svg") 96% 8% / clamp(65px, 15vw, 160px) auto no-repeat,
+    url("./art/neon-diagonals.svg") center / cover no-repeat,
+    radial-gradient(ellipse 60% 55% at 50% 45%, #102b51 0%, #070b18 75%);
+}
+.app-ui[data-theme="zen"] .screen--menu {
+  background:
+    url("./art/zen-branch.svg") left top / clamp(130px, 34vw, 400px) auto no-repeat,
+    url("./art/zen-mountains.svg") right bottom / clamp(190px, 56vw, 520px) auto no-repeat,
+    var(--ui-paper) repeat, var(--bg);
+}
+.app-ui[data-theme="notebook"] .screen--menu {
+  background:
+    url("./art/notebook-spiral.svg") left top / 28px 37px repeat-x,
+    url("./art/notebook-star.svg") 93% 14% / 58px no-repeat,
+    url("./art/notebook-pencil.svg") right bottom 13px / 130px no-repeat,
+    var(--ui-paper) repeat, var(--bg);
+}
+.app-ui[data-theme="neon"] .menu-panel,
+.app-ui[data-theme="zen"] .menu-panel,
+.app-ui[data-theme="notebook"] .menu-panel {
+  position: relative; width: min(100%, 400px); max-height: calc(100dvh - 24px);
+  overflow-y: auto; padding: clamp(15px, 3.1vh, 28px);
+  border-radius: 20px; box-shadow: var(--ui-depth);
+}
+.app-ui[data-theme="neon"] .menu-panel {
+  border: 1px solid #35f2ff9c;
+  background: linear-gradient(135deg, #1b3552e8, #0c152aeF 65%, #17132de8);
+  box-shadow: 0 0 0 1px #35f2ff25, 0 12px 45px #0009, inset 0 1px #fff2, 0 0 24px #35f2ff28;
+}
+.app-ui[data-theme="zen"] .menu-panel {
+  border: 1px solid #c6b59e;
+  background: var(--ui-paper), linear-gradient(135deg, #f6edddf2, #e9dcc6f5);
+  box-shadow: 0 4px 0 #c7b9a4, 0 20px 36px #544e422c;
+}
+.app-ui[data-theme="notebook"] .menu-panel {
+  border: 2px solid #148d89;
+  border-radius: 22px 11px 19px 12px / 12px 21px 13px 18px;
+  background: var(--ui-paper), #fff9ed;
+  box-shadow: 4px 5px 0 #128e8840, 0 13px 28px #76664a24;
+}
+.app-ui[data-theme="neon"] .menu-brand,
+.app-ui[data-theme="zen"] .menu-brand,
+.app-ui[data-theme="notebook"] .menu-brand { position: relative; margin-bottom: 16px; }
+.app-ui[data-theme="neon"] .game-mark,
+.app-ui[data-theme="zen"] .game-mark,
+.app-ui[data-theme="notebook"] .game-mark {
+  width: 74px; height: 83px; margin: 0 auto 8px;
+  font-size: 0; border: 0; border-radius: 0;
+  background-position: center; background-repeat: no-repeat; background-size: contain;
+}
+.app-ui[data-theme="neon"] .game-mark { background-image: url("./art/logo-neon.svg"); filter: drop-shadow(0 0 9px #35f2ff66); }
+.app-ui[data-theme="zen"] .game-mark { background-image: url("./art/logo-zen.svg"); }
+.app-ui[data-theme="notebook"] .game-mark { background-image: url("./art/logo-notebook.svg"); transform: rotate(-5deg); }
+.app-ui[data-theme="notebook"] .menu-brand::after {
+  content: ""; position: absolute; top: 0; right: 3px; width: 42px; height: 42px;
+  background: url("./art/notebook-star.svg") center / contain no-repeat; transform: rotate(14deg); pointer-events: none;
+}
+.app-ui[data-theme="neon"] .menu-title,
+.app-ui[data-theme="zen"] .menu-title,
+.app-ui[data-theme="notebook"] .menu-title { margin: 0; font-size: clamp(25px, 5vw, 33px); line-height: 1.12; }
+.app-ui[data-theme="neon"] .menu-title { text-shadow: 0 0 14px #35f2ff75; }
+.app-ui[data-theme="notebook"] .menu-title { color: #086c76; transform: rotate(-1deg); }
+.app-ui[data-theme="neon"] .menu-subtitle,
+.app-ui[data-theme="zen"] .menu-subtitle,
+.app-ui[data-theme="notebook"] .menu-subtitle { margin: 5px 0 0; font-size: 13px; opacity: .86; }
+.app-ui[data-theme="neon"] .difficulty,
+.app-ui[data-theme="zen"] .difficulty,
+.app-ui[data-theme="notebook"] .difficulty { gap: 6px; margin-bottom: 12px; }
+.app-ui[data-theme="neon"] .difficulty-label,
+.app-ui[data-theme="zen"] .difficulty-label,
+.app-ui[data-theme="notebook"] .difficulty-label { font-size: 13px; text-align: left; opacity: .9; }
+.app-ui[data-theme="neon"] .difficulty-options,
+.app-ui[data-theme="zen"] .difficulty-options,
+.app-ui[data-theme="notebook"] .difficulty-options { gap: 5px; }
+.app-ui[data-theme="neon"] .ui-button,
+.app-ui[data-theme="zen"] .ui-button,
+.app-ui[data-theme="notebook"] .ui-button {
+  position: relative; min-height: 44px; border-width: 1px;
+  transition: transform 120ms ease, box-shadow 140ms ease, background-color 140ms ease;
+}
+.app-ui[data-theme="neon"] .ui-button {
+  border-color: #35f2ff80;
+  background: linear-gradient(#1a3454, #111d34);
+  color: #eaf4ff; box-shadow: inset 0 1px #ffffff16, 0 3px 0 #060c18;
+}
+.app-ui[data-theme="zen"] .ui-button {
+  border-color: #c2ab90; border-radius: 11px;
+  background: linear-gradient(#f7e9d5, #e7d6bc);
+  color: #32291f; box-shadow: inset 0 1px #fff9, 0 3px 0 #bba78a;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+.app-ui[data-theme="notebook"] .ui-button {
+  border: 2px solid #149a9d; border-radius: 13px 8px 12px 7px;
+  background: linear-gradient(#fffdf6, #f7ecd9);
+  color: #116d78; box-shadow: 2px 3px 0 #138a853b;
+}
+.app-ui[data-theme="neon"] .ui-button--primary,
+.app-ui[data-theme="neon"] .ui-button--choice[aria-pressed="true"] {
+  background: linear-gradient(180deg, #6afaff, #22dcea);
+  border-color: #87fbff; color: #041323; box-shadow: 0 3px 0 #08738e, 0 0 19px #35f2ff59;
+}
+.app-ui[data-theme="zen"] .ui-button--primary {
+  background: linear-gradient(#e55b46, #bd392e); color: #fff9ef;
+  border-color: #b43b2e; box-shadow: 0 3px 0 #8f2f28, 0 6px 14px #8f2f282b;
+}
+.app-ui[data-theme="zen"] .ui-button--choice[aria-pressed="true"] { background: #44382f; color: #fff4e5; border-color: #44382f; }
+.app-ui[data-theme="notebook"] .ui-button--primary,
+.app-ui[data-theme="notebook"] .ui-button--choice[aria-pressed="true"] {
+  background: linear-gradient(#23b9ae, #07958f); border-color: #067e7d; color: #fff;
+  box-shadow: 2px 3px 0 #0c706c;
+}
+.app-ui[data-theme="neon"] .ui-button:focus-visible,
+.app-ui[data-theme="zen"] .ui-button:focus-visible,
+.app-ui[data-theme="notebook"] .ui-button:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.app-ui[data-theme="neon"] .ui-button:disabled,
+.app-ui[data-theme="zen"] .ui-button:disabled,
+.app-ui[data-theme="notebook"] .ui-button:disabled { opacity: .48; box-shadow: none; }
+.app-ui[data-theme="neon"] .game-toolbar,
+.app-ui[data-theme="neon"] .game-footer { background: linear-gradient(110deg, #142940, #0a1124); border-color: #35f2ff50; }
+.app-ui[data-theme="zen"] .game-toolbar,
+.app-ui[data-theme="zen"] .game-footer { background: var(--ui-paper), linear-gradient(#eee1cd, #e1d1ba); border-color: #c4b29c; }
+.app-ui[data-theme="notebook"] .game-toolbar { padding-top: 15px; background: url("./art/notebook-spiral.svg") top left / 28px 37px repeat-x, var(--ui-paper), var(--panel); border-color: #51adb4; }
+.app-ui[data-theme="notebook"] .game-footer { background: var(--ui-paper), var(--panel); border-color: #51adb4; }
+.app-ui[data-theme="neon"] .game-turn,
+.app-ui[data-theme="zen"] .game-turn,
+.app-ui[data-theme="notebook"] .game-turn { display: flex; align-items: center; min-width: 0; gap: 8px; }
+.app-ui[data-theme="neon"] .turn-badge,
+.app-ui[data-theme="zen"] .turn-badge,
+.app-ui[data-theme="notebook"] .turn-badge {
+  position: relative; width: 35px; height: 35px; flex: 0 0 35px;
+  border: 2px solid var(--grid); border-radius: 50%; background: var(--bg);
+}
+.app-ui[data-theme="neon"] .turn-badge[data-turn="X"],
+.app-ui[data-theme="zen"] .turn-badge[data-turn="X"],
+.app-ui[data-theme="notebook"] .turn-badge[data-turn="X"] { border-color: var(--x); }
+.app-ui[data-theme="neon"] .turn-badge[data-turn="O"],
+.app-ui[data-theme="zen"] .turn-badge[data-turn="O"],
+.app-ui[data-theme="notebook"] .turn-badge[data-turn="O"] { border-color: var(--o); }
+.app-ui[data-theme="neon"] .turn-badge[data-turn=""],
+.app-ui[data-theme="zen"] .turn-badge[data-turn=""],
+.app-ui[data-theme="notebook"] .turn-badge[data-turn=""] { visibility: hidden; }
+.app-ui[data-theme="neon"] .turn-badge[data-turn="X"]::before,
+.app-ui[data-theme="zen"] .turn-badge[data-turn="X"]::before,
+.app-ui[data-theme="notebook"] .turn-badge[data-turn="X"]::before,
+.app-ui[data-theme="neon"] .turn-badge[data-turn="X"]::after,
+.app-ui[data-theme="zen"] .turn-badge[data-turn="X"]::after,
+.app-ui[data-theme="notebook"] .turn-badge[data-turn="X"]::after {
+  content: ""; position: absolute; width: 18px; height: 3px; top: 50%; left: 50%;
+  margin: -1.5px 0 0 -9px; border-radius: 3px; background: var(--x); transform: rotate(45deg);
+}
+.app-ui[data-theme="neon"] .turn-badge[data-turn="X"]::after,
+.app-ui[data-theme="zen"] .turn-badge[data-turn="X"]::after,
+.app-ui[data-theme="notebook"] .turn-badge[data-turn="X"]::after { transform: rotate(-45deg); }
+.app-ui[data-theme="neon"] .turn-badge[data-turn="O"]::before,
+.app-ui[data-theme="zen"] .turn-badge[data-turn="O"]::before,
+.app-ui[data-theme="notebook"] .turn-badge[data-turn="O"]::before {
+  content: ""; position: absolute; width: 17px; height: 17px; top: 50%; left: 50%;
+  margin: -11px 0 0 -11px; border: 3px solid var(--o); border-radius: 50%;
+}
+.app-ui[data-theme="neon"] .turn-badge[data-turn="X"] { box-shadow: 0 0 12px #35f2ff78; }
+.app-ui[data-theme="neon"] .turn-badge[data-turn="O"] { box-shadow: 0 0 12px #ff45c778; }
+.app-ui[data-theme="neon"] .btn-icon,
+.app-ui[data-theme="zen"] .btn-icon,
+.app-ui[data-theme="notebook"] .btn-icon {
+  width: 1.15em; height: 1.15em; margin-right: 6px; fill: none;
+  stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+  vertical-align: -.19em;
+}
+.app-ui[data-theme="neon"] .game-toolbar-actions,
+.app-ui[data-theme="zen"] .game-toolbar-actions,
+.app-ui[data-theme="notebook"] .game-toolbar-actions { display: flex; align-items: center; gap: 7px; }
+.app-ui[data-theme="neon"] .howto-help-button,
+.app-ui[data-theme="zen"] .howto-help-button,
+.app-ui[data-theme="notebook"] .howto-help-button { width: 44px; padding-inline: 8px; font-weight: 800; }
+.app-ui[data-theme="neon"] .board-area,
+.app-ui[data-theme="zen"] .board-area,
+.app-ui[data-theme="notebook"] .board-area { isolation: isolate; }
+.app-ui[data-theme="neon"] .board-area::after,
+.app-ui[data-theme="zen"] .board-area::after,
+.app-ui[data-theme="notebook"] .board-area::after {
+  content: ""; position: absolute; inset: 0; z-index: 1;
+  pointer-events: none; background-repeat: no-repeat;
+}
+.app-ui[data-theme="neon"] .board-area::after {
+  background-image: url("./art/neon-corners.svg"); background-size: 100% 100%;
+  box-shadow: inset 0 0 0 1px #35f2ff45, inset 0 0 22px #35f2ff14;
+}
+.app-ui[data-theme="zen"] .board-area::after {
+  background-image: url("./art/zen-branch.svg"), url("./art/zen-mountains.svg");
+  background-position: top left, bottom right;
+  background-size: clamp(80px, 16vw, 190px) auto, clamp(120px, 26vw, 260px) auto;
+  opacity: .47; box-shadow: inset 0 0 22px #655d4724;
+}
+.app-ui[data-theme="notebook"] .board-area::after {
+  inset: 5px; border: 2px dashed #12a99c75;
+  border-radius: 13px 7px 12px 9px;
+  background: url("./art/notebook-star.svg") top 12px right 12px / 30px no-repeat;
+}
+.app-ui[data-theme="neon"] .game-footer,
+.app-ui[data-theme="zen"] .game-footer,
+.app-ui[data-theme="notebook"] .game-footer { gap: 7px; }
+.app-ui[data-theme="neon"] .footer-actions,
+.app-ui[data-theme="zen"] .footer-actions,
+.app-ui[data-theme="notebook"] .footer-actions { width: min(100%, 470px); }
+.app-ui[data-theme="neon"] .footer-actions .ui-button,
+.app-ui[data-theme="zen"] .footer-actions .ui-button,
+.app-ui[data-theme="notebook"] .footer-actions .ui-button { min-width: 0; padding-inline: 8px; font-size: .93rem; }
+.app-ui[data-theme="neon"] .controls-hint,
+.app-ui[data-theme="zen"] .controls-hint,
+.app-ui[data-theme="notebook"] .controls-hint { opacity: .83; line-height: 1.35; }
+.app-ui[data-theme="neon"] .modal-card,
+.app-ui[data-theme="zen"] .modal-card,
+.app-ui[data-theme="notebook"] .modal-card { background: var(--ui-surface); border: 1px solid var(--grid); }
+.app-ui[data-theme="neon"] .modal-card { background: linear-gradient(145deg, #1b304b, #10172a); border-color: #35f2ff88; box-shadow: 0 20px 55px #0009, 0 0 30px #35f2ff30; }
+.app-ui[data-theme="zen"] .modal-card { background: var(--ui-paper), #f2e7d6; box-shadow: 0 15px 45px #544e4238; }
+.app-ui[data-theme="notebook"] .modal-card { background: var(--ui-paper), #fff9ed; border: 2px solid #149a9d; border-radius: 19px 10px 20px 10px; box-shadow: 4px 5px 0 #149a9d38; }
+.app-ui[data-theme="notebook"] [data-modal="result"][data-result="won"] .modal-card::before {
+  content: ""; display: block; width: min(100%, 195px); height: 58px; margin: 0 auto 7px;
+  background: url("./art/notebook-stamp-ru.svg") center / contain no-repeat;
+}
+.app-ui[data-theme="zen"] .ui-select,
+.app-ui[data-theme="notebook"] .ui-select { background: var(--ui-surface); color: var(--text); }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .app-ui[data-theme="neon"] .ui-button:hover,
+  .app-ui[data-theme="zen"] .ui-button:hover,
+  .app-ui[data-theme="notebook"] .ui-button:hover { transform: translateY(-1px); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .app-ui[data-theme="neon"] .ui-button:active,
+  .app-ui[data-theme="zen"] .ui-button:active,
+  .app-ui[data-theme="notebook"] .ui-button:active { transform: translateY(2px); box-shadow: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .app-ui[data-theme="neon"] *, .app-ui[data-theme="neon"] *::before, .app-ui[data-theme="neon"] *::after,
+  .app-ui[data-theme="zen"] *, .app-ui[data-theme="zen"] *::before, .app-ui[data-theme="zen"] *::after,
+  .app-ui[data-theme="notebook"] *, .app-ui[data-theme="notebook"] *::before, .app-ui[data-theme="notebook"] *::after {
+    animation: none !important; transition: none !important; scroll-behavior: auto !important;
+  }
+}
+@media (max-width: 359px), (max-height: 530px) {
+  .app-ui[data-theme="neon"] .menu-panel,
+  .app-ui[data-theme="zen"] .menu-panel,
+  .app-ui[data-theme="notebook"] .menu-panel { padding: 12px; }
+  .app-ui[data-theme="neon"] .game-mark,
+  .app-ui[data-theme="zen"] .game-mark,
+  .app-ui[data-theme="notebook"] .game-mark { width: 52px; height: 58px; }
+  .app-ui[data-theme="neon"] .menu-title,
+  .app-ui[data-theme="zen"] .menu-title,
+  .app-ui[data-theme="notebook"] .menu-title { font-size: 23px; }
+  .app-ui[data-theme="neon"] .menu-brand,
+  .app-ui[data-theme="zen"] .menu-brand,
+  .app-ui[data-theme="notebook"] .menu-brand { margin-bottom: 10px; }
+  .app-ui[data-theme="neon"] .difficulty,
+  .app-ui[data-theme="zen"] .difficulty,
+  .app-ui[data-theme="notebook"] .difficulty { margin-bottom: 9px; }
+  .app-ui[data-theme="neon"] .game-turn,
+  .app-ui[data-theme="zen"] .game-turn,
+  .app-ui[data-theme="notebook"] .game-turn { gap: 5px; }
+  .app-ui[data-theme="neon"] .turn-badge,
+  .app-ui[data-theme="zen"] .turn-badge,
+  .app-ui[data-theme="notebook"] .turn-badge { width: 29px; height: 29px; flex-basis: 29px; }
+}
+
+.app-ui[data-theme="notebook"][lang="en"] [data-modal="result"][data-result="won"] .modal-card::before {
+  background-image: url("./art/notebook-stamp-en.svg");
+}

@@ -9,9 +9,13 @@ const DIST_DIR = path.join(ROOT_DIR, 'dist');
 
 // По умолчанию внешние URL запрещены.
 // Добавлять только осознанно согласованные исключения.
-const ALLOWED_EXTERNAL_URLS = [];
+// Пространство имён SVG в встроенных data:-картинках — не сетевой запрос.
+const ALLOWED_EXTERNAL_URLS = ['http://www.w3.org/2000/svg'];
 
-const ARCHIVE_PREFIX = 'five-in-row-';
+const nameIdx = process.argv.indexOf('--name');
+const TARGET = nameIdx > 0 ? process.argv[nameIdx + 1] : '';
+const REQUIRE_OWNER = process.argv.includes('--require-owner');
+const ARCHIVE_PREFIX = TARGET ? `five-in-row-${TARGET}-` : 'five-in-row-';
 
 function fail(message) {
   console.error(`Ошибка упаковки: ${message}`);
@@ -62,10 +66,19 @@ function validateTextFile(filePath) {
     );
   }
 
+  if (TARGET === 'vk') {
+    // VK 4.1.8 / 4.2.6: в игре не должно быть упоминаний других платформ.
+    const other = content.match(/Яндекс|Yandex|YaGames|sdk\.js/i);
+    if (other) throw new Error(`${relativePath}: в VK-сборке найдено упоминание другой платформы: ${other[0]}`);
+  }
+  if (REQUIRE_OWNER && content.includes('ПОДСТАВИТЬ')) {
+    throw new Error(`${relativePath}: не заполнены реквизиты владельца (src/legal/owner.ts)`);
+  }
+
   const externalUrls = content.match(/https?:\/\/[^\s"'<>`)}\]]+/gi) ?? [];
 
   for (const url of externalUrls) {
-    const normalized = url.replace(/[.,;]+$/, '');
+    const normalized = url.replace(/%27.*$/, '').replace(/[.,;]+$/, '');
 
     const allowed = ALLOWED_EXTERNAL_URLS.some(
       (entry) => normalized === entry,

@@ -22,9 +22,17 @@ export interface AppUIHandlers {
   onModeChange(mode: Mode): void;
   onUndo(): void;
   onContinue(): void;
+  onAgreementAccept?(): void;
 }
 
-type ModalName = 'result' | 'settings';
+export interface AgreementDoc {
+  title: string;
+  short: string;
+  fullTitle: string;
+  full: ['h' | 'p', string][];
+}
+
+type ModalName = 'result' | 'settings' | 'howto' | 'agreement';
 type Player = 'X' | 'O';
 
 export class AppUI {
@@ -36,6 +44,8 @@ export class AppUI {
   private readonly statusElement: HTMLElement;
   private readonly resultModal: HTMLElement;
   private readonly settingsModal: HTMLElement;
+  private readonly howtoModal: HTMLElement;
+  private readonly agreementModal: HTMLElement;
   private readonly resultTitle: HTMLElement;
   private readonly soundButton: HTMLButtonElement;
   private readonly themeSelect: HTMLSelectElement;
@@ -69,6 +79,10 @@ export class AppUI {
 
     this.settingsModal =
       this.requireElement<HTMLElement>('[data-modal="settings"]');
+    this.howtoModal =
+      this.requireElement<HTMLElement>('[data-modal="howto"]');
+    this.agreementModal =
+      this.requireElement<HTMLElement>('[data-modal="agreement"]');
 
     this.resultTitle =
       this.requireElement<HTMLElement>('[data-result-title]');
@@ -155,12 +169,21 @@ export class AppUI {
     // Многоточие рисуется анимированными точками в CSS.
     this.statusElement.textContent = thinking ? text.replace(/[…\.]+$/u, '') : text;
     this.statusElement.classList.toggle('is-thinking', thinking);
+    const badge = this.root.querySelector<HTMLElement>('[data-turn-badge]');
+    if (badge) {
+      const who: Record<string, string> = {
+        your_turn: 'X', computer_thinking: 'O', turn_x: 'X', turn_o: 'O',
+        you_won: 'X', computer_won: 'O', player_x_won: 'X', player_o_won: 'O',
+      };
+      badge.dataset.turn = who[key] ?? '';
+    }
   }
 
   showResult(winner: Player | null, humanIs: Player, mode: Mode = 'computer'): void {
     if (this.destroyed) return;
 
     if (winner === null) {
+      delete this.resultModal.dataset.result;
       if (this.activeModal === 'result') {
         this.closeModal();
       } else {
@@ -170,6 +193,7 @@ export class AppUI {
       return;
     }
 
+    this.resultModal.dataset.result = mode === 'local' || winner === humanIs ? 'won' : 'lost';
     this.resultTitle.textContent = this.t(
       mode === 'local'
         ? winner === 'X'
@@ -214,6 +238,69 @@ export class AppUI {
   setContinueVisible(visible: boolean): void {
     if (this.destroyed) return;
     this.root.querySelector<HTMLElement>('[data-continue]')?.toggleAttribute('hidden', !visible);
+  }
+
+  private agreementDocs: AgreementDoc[] = [];
+
+  /** Окно принятия соглашения и политики (требование VK 1.1.4). Закрыть можно только кнопкой «Принимаю». */
+  showAgreement(docs: AgreementDoc[]): void {
+    if (this.destroyed) return;
+    this.agreementDocs = docs;
+    this.setAgreementView(-1);
+    this.openModal('agreement');
+  }
+
+  /** index = -1 — краткий вид с двумя документами; иначе полный текст документа. */
+  private setAgreementView(index: number): void {
+    const body = this.agreementModal.querySelector<HTMLElement>('[data-agreement-body]');
+    if (!body) return;
+    body.replaceChildren();
+    const doc = this.agreementDocs[index];
+    if (doc) {
+      const h = document.createElement('h3');
+      h.textContent = doc.fullTitle;
+      body.append(h);
+      for (const [kind, text] of doc.full) {
+        const el = document.createElement(kind === 'h' ? 'h3' : 'p');
+        el.textContent = text;
+        if (kind === 'p') el.className = 'agreement-p';
+        body.append(el);
+      }
+      const back = document.createElement('button');
+      back.type = 'button';
+      back.className = 'ui-button ui-button--small';
+      back.dataset.action = 'agreement-read';
+      back.dataset.doc = '-1';
+      back.textContent = this.t('agreement_back');
+      body.append(back);
+      back.focus();
+      body.scrollTop = 0;
+      return;
+    }
+    this.agreementDocs.forEach((d, i) => {
+      const section = document.createElement('section');
+      section.className = 'howto-section';
+      const h = document.createElement('h3');
+      h.textContent = d.title;
+      const p = document.createElement('p');
+      p.textContent = d.short;
+      const more = document.createElement('button');
+      more.type = 'button';
+      more.className = 'ui-button ui-button--small';
+      more.dataset.action = 'agreement-read';
+      more.dataset.doc = String(i);
+      more.textContent = this.t('agreement_read');
+      section.append(h, p, more);
+      body.append(section);
+    });
+  }
+
+  /** Подпись кнопки отмены: с пометкой «видео», если отмена даётся за рекламу. */
+  setUndoRewarded(rewarded: boolean): void {
+    if (this.destroyed) return;
+    const button = this.root.querySelector<HTMLButtonElement>('[data-undo]');
+    const label = button?.querySelector<HTMLElement>('[data-undo-label]') ?? button;
+    if (label) label.textContent = this.t(rewarded ? 'undo_rewarded' : 'undo');
   }
 
   setUndoEnabled(enabled: boolean): void {
@@ -296,6 +383,25 @@ export class AppUI {
         this.showScreen('menu');
         break;
 
+      case 'agreement-accept':
+        this.closeModal(false);
+        this.handlers.onAgreementAccept?.();
+        break;
+
+      case 'agreement-read': {
+        const index = Number(button.dataset.doc);
+        this.setAgreementView(Number.isFinite(index) ? index : -1);
+        break;
+      }
+
+      case 'open-howto':
+        this.openModal('howto');
+        break;
+
+      case 'howto-close':
+        this.closeModal();
+        break;
+
       case 'open-settings':
         this.settingsSnapshot = {
           sound: this.soundEnabled,
@@ -356,6 +462,7 @@ export class AppUI {
 
     if (event.key === 'Escape') {
       event.preventDefault();
+      if (this.activeModal === 'agreement') return; // принять условия обязательно
 
       if (this.activeModal === 'settings') {
         this.restoreSettingsSnapshot();
@@ -441,7 +548,10 @@ export class AppUI {
   }
 
   private getModalElement(name: ModalName): HTMLElement {
-    return name === 'result' ? this.resultModal : this.settingsModal;
+    if (name === 'result') return this.resultModal;
+    if (name === 'howto') return this.howtoModal;
+    if (name === 'agreement') return this.agreementModal;
+    return this.settingsModal;
   }
 
   private restoreSettingsSnapshot(): void {

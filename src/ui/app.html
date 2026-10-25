@@ -2,7 +2,11 @@
 <div class="app-ui" data-theme="neon">
   <section class="screen screen--menu" data-screen="menu" hidden>
     <div class="menu-panel">
-      <div class="game-mark" aria-hidden="true">5</div>
+      <div class="menu-brand">
+        <div class="game-mark" aria-hidden="true">5</div>
+        <h1 class="menu-title" data-i18n="game_title"></h1>
+        <p class="menu-subtitle" data-i18n="game_subtitle"></p>
+      </div>
       <div class="difficulty" role="group" aria-labelledby="mode-label">
         <p class="difficulty-label" id="mode-label" data-i18n="mode"></p>
         <div class="difficulty-options difficulty-options--two">
@@ -21,15 +25,22 @@
       <nav class="menu-actions" aria-label="" data-i18n-aria="settings">
         <button class="ui-button ui-button--primary" type="button" data-action="continue" data-continue data-i18n="continue" hidden></button>
         <button class="ui-button ui-button--primary" type="button" data-action="play" data-i18n="play"></button>
-        <button class="ui-button" type="button" data-action="open-settings" data-i18n="settings"></button>
+        <button class="ui-button" type="button" data-action="open-settings"><svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg><span data-i18n="settings"></span></button>
+        <button class="ui-button" type="button" data-action="open-howto"><svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01"/></svg><span data-i18n="howto_button"></span></button>
       </nav>
     </div>
   </section>
 
   <section class="screen screen--game" data-screen="game" hidden>
     <header class="game-toolbar">
-      <p class="game-status" data-status role="status" aria-live="polite" aria-atomic="true"></p>
-      <button class="ui-button ui-button--small" type="button" data-action="back-to-menu" data-i18n="back_to_menu"></button>
+      <div class="game-turn">
+        <span class="turn-badge" data-turn-badge aria-hidden="true"></span>
+        <p class="game-status" data-status role="status" aria-live="polite" aria-atomic="true"></p>
+      </div>
+      <div class="game-toolbar-actions">
+        <button class="ui-button ui-button--small howto-help-button" type="button" data-action="open-howto" data-i18n="howto_help" data-i18n-aria="howto_help_aria"></button>
+        <button class="ui-button ui-button--small" type="button" data-action="back-to-menu" data-i18n="back_to_menu"></button>
+      </div>
     </header>
 
     <main class="board-area">
@@ -38,7 +49,7 @@
 
     <footer class="game-footer">
       <div class="footer-actions">
-        <button class="ui-button" type="button" data-action="undo" data-undo data-i18n="undo"></button>
+        <button class="ui-button" type="button" data-action="undo" data-undo><svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7H5V3"/><path d="M5 7a8 8 0 1 1-1.5 7"/></svg><span data-undo-label data-i18n="undo"></span></button>
         <button class="ui-button ui-button--primary" type="button" data-action="new-game" data-i18n="new_game"></button>
       </div>
       <p class="controls-hint" data-i18n="controls_hint"></p>
@@ -52,6 +63,54 @@
       <h2 class="modal-title" id="result-title" data-result-title></h2>
       <button class="ui-button ui-button--primary" type="button" data-action="play-again" data-i18n="play_again"></button>
       <button class="ui-button" type="button" data-action="result-close" data-i18n="close"></button>
+    </section>
+  </section>
+
+  <section class="modal-layer" data-modal="agreement" hidden>
+    <div class="modal-backdrop" data-action="ignore-backdrop"></div>
+    <section class="modal-card modal-card--howto" role="dialog" aria-modal="true" aria-labelledby="agreement-title" tabindex="-1">
+      <h2 class="modal-title" id="agreement-title" data-i18n="agreement_title"></h2>
+      <div class="howto-content" data-agreement-body></div>
+      <button class="ui-button ui-button--primary" type="button" data-action="agreement-accept" data-i18n="agreement_accept"></button>
+    </section>
+  </section>
+
+  <section class="modal-layer" data-modal="howto" hidden>
+    <div class="modal-backdrop" data-action="ignore-backdrop"></div>
+    <section class="modal-card modal-card--howto" role="dialog" aria-modal="true" aria-labelledby="howto-title" tabindex="-1">
+      <h2 class="modal-title" id="howto-title" data-i18n="howto_title"></h2>
+      <div class="howto-content">
+        <section class="howto-section" aria-labelledby="howto-goal-title">
+          <h3 id="howto-goal-title" data-i18n="howto_goal_title"></h3>
+          <p data-i18n="howto_goal_text"></p>
+        </section>
+        <section class="howto-section" aria-labelledby="howto-turn-title">
+          <h3 id="howto-turn-title" data-i18n="howto_turn_title"></h3>
+          <p data-i18n="howto_turn_text"></p>
+        </section>
+        <section class="howto-section" aria-labelledby="howto-controls-title">
+          <h3 id="howto-controls-title" data-i18n="howto_controls_title"></h3>
+          <ul>
+            <li data-i18n="howto_control_mouse"></li>
+            <li data-i18n="howto_control_touch"></li>
+            <li data-i18n="howto_control_pan"></li>
+            <li data-i18n="howto_control_zoom"></li>
+            <li data-i18n="howto_control_undo"></li>
+          </ul>
+        </section>
+        <section class="howto-section" aria-labelledby="howto-modes-title">
+          <h3 id="howto-modes-title" data-i18n="howto_modes_title"></h3>
+          <ul>
+            <li data-i18n="howto_mode_computer"></li>
+            <li data-i18n="howto_mode_local"></li>
+          </ul>
+        </section>
+        <section class="howto-section" aria-labelledby="howto-tips-title">
+          <h3 id="howto-tips-title" data-i18n="howto_tips_title"></h3>
+          <p data-i18n="howto_tips_text"></p>
+        </section>
+      </div>
+      <button class="ui-button ui-button--primary" type="button" data-action="howto-close" data-i18n="howto_close"></button>
     </section>
   </section>
 

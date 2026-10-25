@@ -5,16 +5,20 @@ import { lightTheme, type Theme } from './Theme';
 import {
   APPEAR_MS,
   CONFETTI_MS,
+  PULSE_MS,
   RIPPLE_MS,
   WIN_LINE_MS,
   appearAlpha,
   appearScale,
+  cellSeed,
   createConfetti,
   decayVelocity,
   dentDepth,
   easeOutCubic,
+  jitter,
   clamp01,
   particleAt,
+  pulseAt,
   winBounceScale,
   winDurationMs,
   type Particle,
@@ -122,6 +126,7 @@ export class BoardView {
   private winLineLength = 0;
   private particles: Particle[] = [];
   private dent: DentInfo | null = null;
+  private pulse: { key: string; start: number } | null = null;
   private velocity: Point = { x: 0, y: 0 };
   private lastMoveTime = 0;
   private lastFrame = 0;
@@ -217,6 +222,7 @@ export class BoardView {
     this.winLineLength = 0;
     this.particles = [];
     this.dent = null;
+    this.pulse = null;
     this.velocity = { x: 0, y: 0 };
   }
 
@@ -236,6 +242,7 @@ export class BoardView {
         if (move && i >= moves.length - 2) {
           this.appear.set(cellKey(move.x, move.y), { start: now, player: move.player });
         }
+        if (move && i === moves.length - 1) this.pulse = { key: cellKey(move.x, move.y), start: now };
       }
     }
     this.knownMoves = moves.length;
@@ -271,6 +278,10 @@ export class BoardView {
       if (now - info.start > Math.max(APPEAR_MS, RIPPLE_MS)) this.appear.delete(key);
     }
     if (this.appear.size > 0) return true;
+    if (this.pulse) {
+      if (now - this.pulse.start < PULSE_MS) return true;
+      this.pulse = null;
+    }
     if (this.dent) return true;
     if (this.velocity.x !== 0 || this.velocity.y !== 0) return true;
     return (
@@ -706,7 +717,7 @@ export class BoardView {
           scale *= winBounceScale(now - this.winStart, index);
         }
       }
-      this.drawStone(move.player, point.x, point.y, radius, scale, alpha);
+      this.drawStone(move.player, point.x, point.y, radius, scale, alpha, cellSeed(move.x, move.y));
     }
   }
 
@@ -715,10 +726,13 @@ export class BoardView {
     x: number,
     y: number,
     radius: number,
+    seed = 0,
   ): void {
     const { ctx } = this;
     ctx.beginPath();
-    if (player === 'X') {
+    if (this.theme.style === 'notebook') {
+      this.pathHand(player, x, y, radius, seed);
+    } else if (player === 'X') {
       ctx.moveTo(x - radius, y - radius);
       ctx.lineTo(x + radius, y + radius);
       ctx.moveTo(x + radius, y - radius);
@@ -729,6 +743,37 @@ export class BoardView {
     ctx.stroke();
   }
 
+  /** «Нарисованный от руки» символ: у каждой клетки своя, но всегда одинаковая неровность. */
+  private pathHand(player: 'X' | 'O', x: number, y: number, r: number, seed: number): void {
+    const { ctx } = this;
+    const j = (i: number, k = 0.14): number => jitter(seed, i) * r * k;
+    if (player === 'X') {
+      // два слегка изогнутых штриха с небольшим выходом за край
+      ctx.moveTo(x - r + j(0), y - r + j(1));
+      ctx.quadraticCurveTo(x + j(2, 0.22), y + j(3, 0.22), x + r + j(4), y + r + j(5));
+      ctx.moveTo(x + r + j(6), y - r + j(7));
+      ctx.quadraticCurveTo(x + j(8, 0.22), y + j(9, 0.22), x - r + j(10), y + r + j(11));
+    } else {
+      // овал, нарисованный чуть дольше круга: концы не сходятся
+      const steps = 28;
+      const start = jitter(seed, 12) * Math.PI;
+      const sweep = Math.PI * 2 * 1.07;
+      const rx = r * (1 + jitter(seed, 13) * 0.08);
+      const ry = r * (1 + jitter(seed, 14) * 0.08);
+      const tilt = jitter(seed, 15) * 0.4;
+      for (let i = 0; i <= steps; i += 1) {
+        const t = start + (sweep * i) / steps;
+        const wobble = 1 + 0.03 * Math.sin(t * 3 + jitter(seed, 16) * 6) + (i / steps) * 0.05;
+        const px = Math.cos(t) * rx * wobble;
+        const py = Math.sin(t) * ry * wobble;
+        const X = x + px * Math.cos(tilt) - py * Math.sin(tilt);
+        const Y = y + px * Math.sin(tilt) + py * Math.cos(tilt);
+        if (i === 0) ctx.moveTo(X, Y);
+        else ctx.lineTo(X, Y);
+      }
+    }
+  }
+
   private drawStone(
     player: 'X' | 'O',
     x: number,
@@ -736,29 +781,51 @@ export class BoardView {
     radius: number,
     scale = 1,
     alpha = 1,
+    seed = 0,
   ): void {
     const { ctx } = this;
     const r = radius * scale;
-    const lineWidth = Math.max(2, this.cellSize * 0.075);
+    const style = this.theme.style ?? 'plain';
+    const lineWidth = Math.max(2, this.cellSize * (style === 'notebook' ? 0.062 : 0.075));
+    const color = player === 'X' ? this.theme.x : this.theme.o;
     ctx.save();
     ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
 
-    if (this.effects) {
+    if (this.effects && (style === 'plain' || style === 'zen')) {
       // Рельеф: тёмная кромка снизу-справа и светлый блик сверху-слева.
       const o = Math.max(1, this.cellSize * 0.032);
       ctx.strokeStyle = 'rgba(0, 0, 0, 0.30)';
       ctx.lineWidth = lineWidth + 1;
-      this.strokeShape(player, x + o, y + o, r);
+      this.strokeShape(player, x + o, y + o, r, seed);
       ctx.strokeStyle = 'rgba(255, 255, 255, 0.38)';
       ctx.lineWidth = Math.max(1, lineWidth * 0.55);
-      this.strokeShape(player, x - o * 0.7, y - o * 0.7, r);
+      this.strokeShape(player, x - o * 0.7, y - o * 0.7, r, seed);
+    }
+    if (style === 'neon') {
+      // Свечение двумя проходами (без shadowBlur — он тяжёлый при сотнях символов).
+      ctx.globalAlpha *= 0.16;
+      ctx.strokeStyle = color;
+      ctx.lineWidth = lineWidth * 3.2;
+      this.strokeShape(player, x, y, r, seed);
+      ctx.globalAlpha = Math.max(0, Math.min(1, alpha)) * 0.35;
+      ctx.lineWidth = lineWidth * 1.9;
+      this.strokeShape(player, x, y, r, seed);
+      ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+    }
+    if (style === 'notebook') {
+      // Второй, чуть смещённый «нажим» ручки.
+      ctx.globalAlpha *= 0.35;
+      ctx.strokeStyle = color;
+      ctx.lineWidth = lineWidth * 1.5;
+      this.strokeShape(player, x + 0.6, y + 0.8, r, seed + 7);
+      ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
     }
 
-    ctx.strokeStyle = player === 'X' ? this.theme.x : this.theme.o;
+    ctx.strokeStyle = color;
     ctx.lineWidth = lineWidth;
-    this.strokeShape(player, x, y, r);
+    this.strokeShape(player, x, y, r, seed);
     ctx.restore();
   }
 
@@ -773,11 +840,47 @@ export class BoardView {
     ) return;
 
     const { ctx } = this;
+    const style = this.theme.style ?? 'plain';
+    const accent = this.theme.accent ?? this.theme.win;
+    const half = this.cellSize * 0.45;
     ctx.save();
     ctx.fillStyle = this.theme.last;
-    ctx.beginPath();
-    ctx.arc(point.x, point.y, this.cellSize * 0.45, 0, Math.PI * 2);
-    ctx.fill();
+    if (style === 'zen') {
+      // Квадратная «печать» вокруг клетки.
+      const side = this.cellSize * 0.86;
+      ctx.beginPath();
+      ctx.roundRect?.(point.x - side / 2, point.y - side / 2, side, side, side * 0.14);
+      if (!ctx.roundRect) ctx.rect(point.x - side / 2, point.y - side / 2, side, side);
+      ctx.fill();
+      ctx.strokeStyle = accent;
+      ctx.globalAlpha = 0.55;
+      ctx.lineWidth = Math.max(1.5, this.cellSize * 0.03);
+      ctx.stroke();
+    } else {
+      ctx.beginPath();
+      ctx.arc(point.x, point.y, half, 0, Math.PI * 2);
+      ctx.fill();
+      if (style === 'neon' || style === 'notebook') {
+        ctx.strokeStyle = accent;
+        ctx.globalAlpha = style === 'neon' ? 0.7 : 0.6;
+        ctx.lineWidth = Math.max(1.5, this.cellSize * 0.035);
+        if (style === 'notebook') ctx.setLineDash([this.cellSize * 0.12, this.cellSize * 0.09]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+    }
+    // Один короткий импульс при появлении хода.
+    if (this.effects && this.pulse && this.pulse.key === cellKey(move.x, move.y)) {
+      const p = pulseAt(this.frameNow - this.pulse.start);
+      if (p) {
+        ctx.globalAlpha = p.alpha * 0.8;
+        ctx.strokeStyle = accent;
+        ctx.lineWidth = Math.max(1.5, this.cellSize * 0.05 * p.alpha);
+        ctx.beginPath();
+        ctx.arc(point.x, point.y, half * (0.9 + p.grow * 0.9), 0, Math.PI * 2);
+        ctx.stroke();
+      }
+    }
     ctx.restore();
   }
 

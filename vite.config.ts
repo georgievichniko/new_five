@@ -1,7 +1,17 @@
-import { defineConfig } from 'vite';
+import { defineConfig, type Plugin } from 'vite';
+
+// SDK Яндекс Игр подключается только в сборке `--mode yandex` (в общую не добавлять).
+function yandexSdk(mode: string): Plugin {
+  return {
+    name: 'yandex-sdk',
+    transformIndexHtml: () =>
+      mode === 'yandex' ? [{ tag: 'script', attrs: { src: '/sdk.js' }, injectTo: 'head-prepend' }] : [],
+  };
+}
 
 export default defineConfig(({ mode }) => ({
   base: './',
+  plugins: [yandexSdk(mode)],
   publicDir: 'public',
   build: {
     outDir: 'dist',
