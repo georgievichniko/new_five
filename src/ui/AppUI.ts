@@ -183,6 +183,7 @@ export class AppUI {
     if (this.destroyed) return;
 
     if (winner === null) {
+      delete this.resultModal.dataset.result;
       if (this.activeModal === 'result') {
         this.closeModal();
       } else {
@@ -192,6 +193,7 @@ export class AppUI {
       return;
     }
 
+    this.resultModal.dataset.result = mode === 'local' || winner === humanIs ? 'won' : 'lost';
     this.resultTitle.textContent = this.t(
       mode === 'local'
         ? winner === 'X'
