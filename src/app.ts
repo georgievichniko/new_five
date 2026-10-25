@@ -19,6 +19,7 @@ const store = platform.storage;
 const root = document.getElementById('app') as HTMLElement;
 root.innerHTML = appHtml;
 const appRoot = root.querySelector<HTMLElement>('.app-ui') as HTMLElement;
+appRoot.lang = platform.language();
 
 const game = new GameState();
 const DIFFICULTIES: Difficulty[] = ['easy', 'medium', 'hard'];
