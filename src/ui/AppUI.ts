@@ -118,6 +118,7 @@ export class AppUI {
   }
 
   private applyTranslations(): void {
+    this.refreshDifficultyHint();
     this.root.querySelectorAll<HTMLElement>('[data-i18n]').forEach((element) => {
       const key = element.dataset.i18n;
 
@@ -215,8 +216,17 @@ export class AppUI {
     this.themeSelect.value = theme;
   }
 
+  private level: Difficulty = 'medium';
+
+  private refreshDifficultyHint(): void {
+    const hint = this.root.querySelector<HTMLElement>('[data-difficulty-hint]');
+    if (hint) hint.textContent = this.t(`difficulty_hint_${this.level}`);
+  }
+
   setDifficulty(level: Difficulty): void {
     if (this.destroyed) return;
+    this.level = level;
+    this.refreshDifficultyHint();
 
     this.root.querySelectorAll<HTMLElement>('[data-action="set-difficulty"]').forEach((button) => {
       button.setAttribute('aria-pressed', String(button.dataset.level === level));

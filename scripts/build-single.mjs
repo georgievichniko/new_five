@@ -12,7 +12,7 @@ const res = await build({
   target: 'es2020',
   minify: true,
   define: { 'import.meta.env.MODE': JSON.stringify(process.env.MODE || 'production') },
-  loader: { '.html': 'text', '.json': 'json', '.svg': 'dataurl' },
+  loader: { '.html': 'text', '.json': 'json', '.svg': 'dataurl', '.webp': 'dataurl' },
   plugins: [{ name: 'raw-suffix', setup(b) { b.onResolve({ filter: /\?raw$/ }, (a) => ({ path: new URL(a.path.replace(/\?raw$/, ''), 'file://' + a.resolveDir + '/').pathname })); } }],
   logLevel: 'error',
 });

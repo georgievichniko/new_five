@@ -39,16 +39,11 @@
 }
 .app-ui[data-theme="zen"] .screen--menu {
   background:
-    url("./art/zen-branch.svg") left top / clamp(130px, 34vw, 400px) auto no-repeat,
-    url("./art/zen-mountains.svg") right bottom / clamp(190px, 56vw, 520px) auto no-repeat,
-    var(--ui-paper) repeat, var(--bg);
+    url("./art/zen-menu-bg.webp") center / cover no-repeat, var(--bg);
 }
 .app-ui[data-theme="notebook"] .screen--menu {
   background:
-    url("./art/notebook-spiral.svg") left top / 28px 37px repeat-x,
-    url("./art/notebook-star.svg") 93% 14% / 58px no-repeat,
-    url("./art/notebook-pencil.svg") right bottom 13px / 130px no-repeat,
-    var(--ui-paper) repeat, var(--bg);
+    url("./art/notebook-menu-bg.webp") center / cover no-repeat, var(--bg);
 }
 .app-ui[data-theme="neon"] .menu-panel,
 .app-ui[data-theme="zen"] .menu-panel,
@@ -154,7 +149,7 @@
 .app-ui[data-theme="neon"] .game-footer { background: linear-gradient(110deg, #142940, #0a1124); border-color: #35f2ff50; }
 .app-ui[data-theme="zen"] .game-toolbar,
 .app-ui[data-theme="zen"] .game-footer { background: var(--ui-paper), linear-gradient(#eee1cd, #e1d1ba); border-color: #c4b29c; }
-.app-ui[data-theme="notebook"] .game-toolbar { padding-top: 15px; background: url("./art/notebook-spiral.svg") top left / 28px 37px repeat-x, var(--ui-paper), var(--panel); border-color: #51adb4; }
+.app-ui[data-theme="notebook"] .game-toolbar { padding-top: 15px; background: url("./art/notebook-spiral.webp") top left / 100% auto no-repeat, var(--ui-paper), var(--panel); border-color: #51adb4; }
 .app-ui[data-theme="notebook"] .game-footer { background: var(--ui-paper), var(--panel); border-color: #51adb4; }
 .app-ui[data-theme="neon"] .game-turn,
 .app-ui[data-theme="zen"] .game-turn,
@@ -221,7 +216,7 @@
   box-shadow: inset 0 0 0 1px #35f2ff45, inset 0 0 22px #35f2ff14;
 }
 .app-ui[data-theme="zen"] .board-area::after {
-  background-image: url("./art/zen-branch.svg"), url("./art/zen-mountains.svg");
+  background-image: url("./art/zen-branch.webp"), url("./art/zen-mountains.webp");
   background-position: top left, bottom right;
   background-size: clamp(80px, 16vw, 190px) auto, clamp(120px, 26vw, 260px) auto;
   opacity: .47; box-shadow: inset 0 0 22px #655d4724;
@@ -229,7 +224,7 @@
 .app-ui[data-theme="notebook"] .board-area::after {
   inset: 5px; border: 2px dashed #12a99c75;
   border-radius: 13px 7px 12px 9px;
-  background: url("./art/notebook-star.svg") top 12px right 12px / 30px no-repeat;
+  background: url("./art/notebook-doodle.webp") top 10px right 10px / 38px auto no-repeat;
 }
 .app-ui[data-theme="neon"] .game-footer,
 .app-ui[data-theme="zen"] .game-footer,
@@ -249,9 +244,13 @@
 .app-ui[data-theme="neon"] .modal-card { background: linear-gradient(145deg, #1b304b, #10172a); border-color: #35f2ff88; box-shadow: 0 20px 55px #0009, 0 0 30px #35f2ff30; }
 .app-ui[data-theme="zen"] .modal-card { background: var(--ui-paper), #f2e7d6; box-shadow: 0 15px 45px #544e4238; }
 .app-ui[data-theme="notebook"] .modal-card { background: var(--ui-paper), #fff9ed; border: 2px solid #149a9d; border-radius: 19px 10px 20px 10px; box-shadow: 4px 5px 0 #149a9d38; }
-.app-ui[data-theme="notebook"] [data-modal="result"][data-result="won"] .modal-card::before {
-  content: ""; display: block; width: min(100%, 195px); height: 58px; margin: 0 auto 7px;
-  background: url("./art/notebook-stamp-ru.svg") center / contain no-repeat;
+.app-ui[data-theme="notebook"] [data-modal="result"][data-result="won"] .modal-card::before,
+.app-ui[data-theme="notebook"] [data-modal="result"][data-result="lost"] .modal-card::before {
+  content: ""; display: block; width: 92px; height: 92px; margin: 0 auto 6px;
+  background: url("./art/notebook-stamp-won.webp") center / contain no-repeat;
+}
+.app-ui[data-theme="notebook"] [data-modal="result"][data-result="lost"] .modal-card::before {
+  background-image: url("./art/notebook-stamp-lost.webp");
 }
 .app-ui[data-theme="zen"] .ui-select,
 .app-ui[data-theme="notebook"] .ui-select { background: var(--ui-surface); color: var(--text); }
@@ -296,6 +295,5 @@
   .app-ui[data-theme="notebook"] .turn-badge { width: 29px; height: 29px; flex-basis: 29px; }
 }
 
-.app-ui[data-theme="notebook"][lang="en"] [data-modal="result"][data-result="won"] .modal-card::before {
-  background-image: url("./art/notebook-stamp-en.svg");
-}
+.difficulty-hint { margin: 2px 0 0; font-size: 12px; line-height: 1.35; opacity: .85; min-height: 2.7em; text-align: center; }
+.difficulty-options .ui-button--choice { padding-inline: 4px; font-size: .9rem; min-width: 0; overflow-wrap: normal; }
