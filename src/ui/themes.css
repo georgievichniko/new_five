@@ -39,8 +39,8 @@
 }
 .app-ui[data-theme="zen"] .screen--menu {
   background:
-    url("./art/zen-branch.svg") left top / clamp(100px, 26vw, 330px) auto no-repeat,
-    url("./art/zen-mountains.svg") right bottom / clamp(140px, 38vw, 410px) auto no-repeat,
+    url("./art/zen-branch.svg") left top / clamp(130px, 34vw, 400px) auto no-repeat,
+    url("./art/zen-mountains.svg") right bottom / clamp(190px, 56vw, 520px) auto no-repeat,
     var(--ui-paper) repeat, var(--bg);
 }
 .app-ui[data-theme="notebook"] .screen--menu {
@@ -223,7 +223,7 @@
 .app-ui[data-theme="zen"] .board-area::after {
   background-image: url("./art/zen-branch.svg"), url("./art/zen-mountains.svg");
   background-position: top left, bottom right;
-  background-size: clamp(65px, 12vw, 145px) auto, clamp(90px, 17vw, 175px) auto;
+  background-size: clamp(80px, 16vw, 190px) auto, clamp(120px, 26vw, 260px) auto;
   opacity: .47; box-shadow: inset 0 0 22px #655d4724;
 }
 .app-ui[data-theme="notebook"] .board-area::after {
