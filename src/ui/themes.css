@@ -294,3 +294,6 @@
   .app-ui[data-theme="zen"] .turn-badge,
   .app-ui[data-theme="notebook"] .turn-badge { width: 29px; height: 29px; flex-basis: 29px; }
 }
+
+.difficulty-hint { margin: 2px 0 0; font-size: 12px; line-height: 1.35; opacity: .85; min-height: 2.7em; text-align: center; }
+.difficulty-options .ui-button--choice { padding-inline: 4px; font-size: .9rem; min-width: 0; overflow-wrap: normal; }
