@@ -1,4 +1,5 @@
-import { chooseMove, GameState } from './core';
+import { GameState } from './core';
+import { AiRunner, createBrowserWorker } from './game/aiRunner';
 import { TurnController, type GameMode } from './game/TurnController';
 import { SAVE_KEY, parseSave, restoreInto, serializeGame } from './game/save';
 import ru from './i18n/ru.json';
@@ -98,8 +99,11 @@ function buzz(pattern: number | number[]): void {
   }
 }
 
+/** Расчёт хода — в Web Worker, а если его нет (file://, старый браузер) — в основном потоке. */
+const aiRunner = new AiRunner(typeof Worker === 'undefined' ? null : createBrowserWorker);
+
 const turns = new TurnController(game, {
-  choose: (g, player) => chooseMove(g.board, player, { level: difficulty }),
+  choose: (g, player) => aiRunner.choose(g, player, difficulty),
   delayMs: () => 1000 + Math.random() * 2000,
   setTimer: (fn, ms) => window.setTimeout(fn, ms),
   clearTimer: (h) => window.clearTimeout(h as number),
