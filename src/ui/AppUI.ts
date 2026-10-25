@@ -53,7 +53,7 @@ export class AppUI {
   private activeModal: ModalName | null = null;
   private modalReturnFocus: HTMLElement | null = null;
   private soundEnabled = false;
-  private currentTheme: Theme = 'neon';
+  private currentTheme: Theme = 'zen';
   private settingsSnapshot: { sound: boolean; theme: Theme } | null = null;
   private destroyed = false;
 
@@ -94,7 +94,7 @@ export class AppUI {
       this.requireElement<HTMLSelectElement>('[data-action="change-theme"]');
 
     this.applyTranslations();
-    this.setTheme('neon');
+    this.setTheme('zen');
     this.setSound(false);
     this.showScreen('menu');
 
@@ -226,6 +226,7 @@ export class AppUI {
   setDifficulty(level: Difficulty): void {
     if (this.destroyed) return;
     this.level = level;
+    this.root.dataset.level = level;
     this.refreshDifficultyHint();
 
     this.root.querySelectorAll<HTMLElement>('[data-action="set-difficulty"]').forEach((button) => {
@@ -236,6 +237,7 @@ export class AppUI {
   setMode(mode: Mode): void {
     if (this.destroyed) return;
 
+    this.root.dataset.mode = mode;
     this.root.querySelectorAll<HTMLElement>('[data-action="set-mode"]').forEach((button) => {
       button.setAttribute('aria-pressed', String(button.dataset.mode === mode));
     });

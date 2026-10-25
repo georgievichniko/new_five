@@ -313,3 +313,26 @@
       var(--ui-paper) repeat, var(--bg);
   }
 }
+
+/* Соперники-персонажи: портрет зависит от темы и уровня сложности (грузится только набор активной темы) */
+.opponent { display: block; flex: 0 0 auto; background-repeat: no-repeat; background-position: center bottom; background-size: contain; }
+.opponent-row { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 2px; }
+.opponent-row .difficulty-hint { margin: 0; text-align: left; flex: 1 1 auto; }
+.opponent--menu { width: 62px; height: 62px; }
+.opponent--mini { width: 34px; height: 34px; margin-left: 4px; border-radius: 50%; background-position: center 8%; background-size: 150% auto; background-color: #ffffff2e; border: 1px solid #ffffff55; }
+.opponent--result { width: 104px; height: 96px; margin: 0 auto 4px; }
+.app-ui[data-mode="local"] .opponent--mini,
+.app-ui[data-mode="local"] .opponent--result { display: none; }
+@media (max-width: 559px) { .opponent--mini { display: none; } }
+@media (max-height: 520px) { .opponent--result { height: 64px; width: 70px; } }
+.app-ui[data-theme="neon"][data-level="easy"] .opponent { background-image: url("./art/chars/neon-fluffy.webp"); }
+.app-ui[data-theme="neon"][data-level="medium"] .opponent { background-image: url("./art/chars/neon-fox.webp"); }
+.app-ui[data-theme="neon"][data-level="hard"] .opponent { background-image: url("./art/chars/neon-owl.webp"); }
+.app-ui[data-theme="zen"][data-level="easy"] .opponent { background-image: url("./art/chars/zen-fluffy.webp"); }
+.app-ui[data-theme="zen"][data-level="medium"] .opponent { background-image: url("./art/chars/zen-fox.webp"); }
+.app-ui[data-theme="zen"][data-level="hard"] .opponent { background-image: url("./art/chars/zen-owl.webp"); }
+.app-ui[data-theme="notebook"][data-level="easy"] .opponent { background-image: url("./art/chars/notebook-fluffy.webp"); }
+.app-ui[data-theme="notebook"][data-level="medium"] .opponent { background-image: url("./art/chars/notebook-fox.webp"); }
+.app-ui[data-theme="notebook"][data-level="hard"] .opponent { background-image: url("./art/chars/notebook-owl.webp"); }
+.app-ui[data-theme="notebook"] [data-modal="result"] .modal-card { position: relative; }
+.app-ui[data-theme="notebook"] [data-modal="result"][data-result] .modal-card::before { position: absolute; top: 8px; right: 8px; width: 54px; height: 54px; margin: 0; transform: rotate(10deg); }
