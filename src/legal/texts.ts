@@ -27,7 +27,7 @@ export const LEGAL_TEXTS: Record<'ru' | 'en', LegalSet> = {
         ],
         [
           "p",
-          "Настоящее соглашение регулирует использование игры «Пять в ряд» — офлайн-игры в бесконечные крестики-нолики, в которой можно играть против компьютера или второго игрока на одном устройстве. Игра распространяется через платформу VK Mini Apps (ВКонтакте)."
+          "Настоящее соглашение регулирует использование игры «Пять без края» — офлайн-игры в бесконечные крестики-нолики, в которой можно играть против компьютера или второго игрока на одном устройстве. Игра распространяется через платформу VK Mini Apps (ВКонтакте)."
         ],
         [
           "h",
@@ -96,7 +96,7 @@ export const LEGAL_TEXTS: Record<'ru' | 'en', LegalSet> = {
         ],
         [
           "p",
-          "Эта политика описывает обработку данных при использовании игры «Пять в ряд» на платформе VK Mini Apps (ВКонтакте)."
+          "Эта политика описывает обработку данных при использовании игры «Пять без края» на платформе VK Mini Apps (ВКонтакте)."
         ],
         [
           "h",
@@ -150,7 +150,7 @@ export const LEGAL_TEXTS: Record<'ru' | 'en', LegalSet> = {
     },
     "shortTerms": [
       "Пользовательское соглашение",
-      "Используя игру «Пять в ряд», вы соглашаетесь с условиями её использования. Игра предоставляется «как есть»; запрещены неразрешённое копирование материалов, взлом и вмешательство в работу игры. Настройки и незавершённая партия могут сохраняться в браузере или хранилище платформы. Подробности и контакт разработчика указаны в полном тексте соглашения."
+      "Используя игру «Пять без края», вы соглашаетесь с условиями её использования. Игра предоставляется «как есть»; запрещены неразрешённое копирование материалов, взлом и вмешательство в работу игры. Настройки и незавершённая партия могут сохраняться в браузере или хранилище платформы. Подробности и контакт разработчика указаны в полном тексте соглашения."
     ],
     "shortPrivacy": [
       "Политика конфиденциальности",
@@ -179,7 +179,7 @@ export const LEGAL_TEXTS: Record<'ru' | 'en', LegalSet> = {
         ],
         [
           "p",
-          "These Terms govern the use of “Five in a Row,” an offline, infinite tic-tac-toe game in which users can play against the computer or another player on the same device. The game is distributed through VK Mini Apps (VKontakte)."
+          "These Terms govern the use of “Endless Five,” an offline, infinite tic-tac-toe game in which users can play against the computer or another player on the same device. The game is distributed through VK Mini Apps (VKontakte)."
         ],
         [
           "h",
@@ -248,7 +248,7 @@ export const LEGAL_TEXTS: Record<'ru' | 'en', LegalSet> = {
         ],
         [
           "p",
-          "This Policy describes data handling when using “Five in a Row” on VK Mini Apps (VKontakte)."
+          "This Policy describes data handling when using “Endless Five” on VK Mini Apps (VKontakte)."
         ],
         [
           "h",
@@ -302,7 +302,7 @@ export const LEGAL_TEXTS: Record<'ru' | 'en', LegalSet> = {
     },
     "shortTerms": [
       "Terms of Use",
-      "By using “Five in a Row,” you agree to the Terms of Use. The Game is provided “as is”; unauthorized copying of materials, hacking, and interference with the Game are prohibited. Game settings and an unfinished game may be stored in your browser or in platform storage. The full Terms and the Developer’s contact details are provided in the complete document."
+      "By using “Endless Five,” you agree to the Terms of Use. The Game is provided “as is”; unauthorized copying of materials, hacking, and interference with the Game are prohibited. Game settings and an unfinished game may be stored in your browser or in platform storage. The full Terms and the Developer’s contact details are provided in the complete document."
     ],
     "shortPrivacy": [
       "Privacy Policy",
