@@ -11,6 +11,7 @@ import { BoardView } from './ui/BoardView';
 import type { Theme as BoardTheme } from './ui/Theme';
 import appHtml from './ui/app.html?raw';
 import './ui/app.css';
+import './ui/themes.css';
 
 
 /** Запуск игры. Платформа к этому моменту уже прошла init(). */
@@ -80,6 +81,8 @@ function boardTheme(): BoardTheme {
     last: withAlpha(v('--accent'), '33'),
     win: v('--accent'),
     hover: withAlpha(v('--text'), '99'),
+    accent: v('--accent'),
+    style: ((t) => (t === 'neon' || t === 'zen' || t === 'notebook' ? t : 'plain'))(appRoot.dataset.theme),
   };
 }
 

@@ -169,6 +169,14 @@ export class AppUI {
     // Многоточие рисуется анимированными точками в CSS.
     this.statusElement.textContent = thinking ? text.replace(/[…\.]+$/u, '') : text;
     this.statusElement.classList.toggle('is-thinking', thinking);
+    const badge = this.root.querySelector<HTMLElement>('[data-turn-badge]');
+    if (badge) {
+      const who: Record<string, string> = {
+        your_turn: 'X', computer_thinking: 'O', turn_x: 'X', turn_o: 'O',
+        you_won: 'X', computer_won: 'O', player_x_won: 'X', player_o_won: 'O',
+      };
+      badge.dataset.turn = who[key] ?? '';
+    }
   }
 
   showResult(winner: Player | null, humanIs: Player, mode: Mode = 'computer'): void {
@@ -289,7 +297,8 @@ export class AppUI {
   setUndoRewarded(rewarded: boolean): void {
     if (this.destroyed) return;
     const button = this.root.querySelector<HTMLButtonElement>('[data-undo]');
-    if (button) button.textContent = this.t(rewarded ? 'undo_rewarded' : 'undo');
+    const label = button?.querySelector<HTMLElement>('[data-undo-label]') ?? button;
+    if (label) label.textContent = this.t(rewarded ? 'undo_rewarded' : 'undo');
   }
 
   setUndoEnabled(enabled: boolean): void {

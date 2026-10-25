@@ -67,5 +67,7 @@
   "agreement_title": "Before you start",
   "agreement_accept": "I accept",
   "agreement_read": "Read in full",
-  "agreement_back": "Back to summary"
+  "agreement_back": "Back to summary",
+  "game_title": "Five in a Row",
+  "game_subtitle": "Infinite tic-tac-toe"
 }
