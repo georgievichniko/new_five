@@ -192,6 +192,7 @@ function refreshUndoLabel(): void {
 }
 
 /** Новая партия. Если предыдущая была сыграна — между партиями показываем рекламу платформы. */
+const NEW_GAME_AD_TIMEOUT_MS = 5000;
 let starting = false;
 function startGame(): void {
   if (starting) return;
@@ -201,10 +202,20 @@ function startGame(): void {
   platform.lifecycle.gameplayStop();
   board?.setInputEnabled(false);
   ui.showResult(null, turns.human);
-  void platform.ads.showInterstitial().then(() => {
+  // Реклама не должна блокировать новую партию: если показ завис или упал,
+  // начинаем игру по таймауту (худший случай — реклама поверх уже начатой партии).
+  let settled = false;
+  const proceed = (): void => {
+    if (settled) return;
+    settled = true;
     starting = false;
     beginGame();
-  });
+  };
+  const timer = window.setTimeout(proceed, NEW_GAME_AD_TIMEOUT_MS);
+  void platform.ads.showInterstitial().then(
+    () => { window.clearTimeout(timer); proceed(); },
+    () => { window.clearTimeout(timer); proceed(); },
+  );
 }
 
 /** Отмена хода против компьютера — за просмотр рекламы с наградой (если платформа её даёт). */
