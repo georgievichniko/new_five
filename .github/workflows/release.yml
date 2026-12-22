@@ -1,0 +1,39 @@
+name: Release
+
+# Релиз = git-тег вида v1.2.3. Версия в package.json должна совпадать с тегом.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Сборка архивов и GitHub Release
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Версия в package.json совпадает с тегом
+        run: |
+          version="$(node -p "require('./package.json').version")"
+          if [ "v${version}" != "${GITHUB_REF_NAME}" ]; then
+            echo "Тег ${GITHUB_REF_NAME} не совпадает с версией v${version} в package.json" >&2
+            exit 1
+          fi
+      - run: npm run verify
+      - run: npm run pack:yandex
+      - run: npm run pack:vk
+      - name: Создать релиз и приложить архивы
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" five-in-row-*.zip \
+            --title "${GITHUB_REF_NAME}" \
+            --generate-notes

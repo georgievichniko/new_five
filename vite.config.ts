@@ -16,7 +16,7 @@ export default defineConfig(({ mode }) => ({
   build: {
     outDir: 'dist',
     emptyOutDir: true,
-    sourcemap: mode !== 'production' ? false : false,
+    sourcemap: false,
     target: 'es2020',
   },
   server: {

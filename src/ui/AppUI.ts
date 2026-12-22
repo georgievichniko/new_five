@@ -168,7 +168,7 @@ export class AppUI {
     const thinking = key === 'computer_thinking';
     const text = this.t(key);
     // Многоточие рисуется анимированными точками в CSS.
-    this.statusElement.textContent = thinking ? text.replace(/[…\.]+$/u, '') : text;
+    this.statusElement.textContent = thinking ? text.replace(/[….]+$/u, '') : text;
     this.statusElement.classList.toggle('is-thinking', thinking);
     const badge = this.root.querySelector<HTMLElement>('[data-turn-badge]');
     if (badge) {
