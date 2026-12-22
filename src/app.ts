@@ -44,6 +44,8 @@ try {
   if (store.get('five.mode') === 'local') mode = 'local';
 } catch { /* хранилище может быть недоступно */ }
 let board: BoardView | null = null;
+// Присваивается один раз ниже, после создания зависимостей; функции выше обращаются к нему позже.
+// eslint-disable-next-line prefer-const
 let ui: AppUI;
 
 function readSave(): string | null {
