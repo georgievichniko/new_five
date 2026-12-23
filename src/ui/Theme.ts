@@ -22,6 +22,8 @@ export interface Theme {
   readonly win: string;
   /** Цвет прицела выбранной клетки. */
   readonly hover: string;
+  /** Цвет подсветки угрозы в обучении (по умолчанию красный). */
+  readonly danger?: string;
 }
  
 export const lightTheme: Theme = {

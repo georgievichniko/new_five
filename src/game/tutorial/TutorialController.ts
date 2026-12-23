@@ -2,6 +2,9 @@ import type { Cell } from '../../core';
 import { GameState } from '../../core';
 import { applyLessonSetup, sameCell, type Lesson, type LessonHint } from './lessons';
 
+/** Почему изменилась позиция: загружен урок, ход человека или ответ соперника. */
+export type TutorialChange = 'load' | 'move' | 'reply';
+
 export interface TutorialResult {
   /** true — обучение пропущено досрочно. */
   readonly skipped: boolean;
@@ -13,7 +16,7 @@ export interface TutorialDeps {
   /** Пауза перед ответом соперника, мс. Только поведение интерфейса. */
   replyDelayMs(): number;
   /** Позиция изменилась — перерисовать поле. */
-  onChange(): void;
+  onChange(reason: TutorialChange): void;
   /** Урок начат (или перезапущен): сменить подсказку, подсветку и камеру. */
   onLesson(index: number, lesson: Lesson): void;
   /** Человек нажал не на ту клетку. */
@@ -85,7 +88,7 @@ export class TutorialController {
       this.game.undo();
       return false;
     }
-    this.deps.onChange();
+    this.deps.onChange('move');
     if (lesson.goal === 'win' || !lesson.reply) {
       this.solve();
       return true;
@@ -126,7 +129,7 @@ export class TutorialController {
     this.cancelTimer();
     applyLessonSetup(this.game, this.lesson);
     this._phase = 'playing';
-    this.deps.onChange();
+    this.deps.onChange('load');
     this.deps.onLesson(this._index, this.lesson);
   }
 
@@ -136,7 +139,7 @@ export class TutorialController {
       this.timer = null;
       if (this._phase !== 'replying') return;
       this.game.play(cell.x, cell.y);
-      this.deps.onChange();
+      this.deps.onChange('reply');
       this.solve();
     }, this.deps.replyDelayMs());
   }

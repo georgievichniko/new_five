@@ -491,3 +491,70 @@
 
 .app-ui .agreement-p { margin: 0 0 10px; font-size: 0.88rem; line-height: 1.5; }
 .app-ui .howto-section .ui-button--small { margin-top: 8px; }
+
+/* Обучение: панель с подсказкой вместо обычного подвала. */
+.app-ui.is-tutorial .game-footer {
+  display: none;
+}
+
+.app-ui .tutorial-panel {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  flex: 0 0 auto;
+  gap: 8px;
+  justify-items: stretch;
+  padding: 10px 12px max(10px, env(safe-area-inset-bottom));
+  border-top: 1px solid var(--grid);
+  background: var(--panel);
+}
+
+.app-ui .tutorial-step {
+  margin: 0;
+  font-size: 12px;
+  text-align: center;
+  opacity: 0.75;
+}
+
+.app-ui .tutorial-text {
+  min-height: 2.8em;
+  margin: 0;
+  font-size: 15px;
+  font-weight: 650;
+  line-height: 1.4;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+/* Метки вместо цвета: так контрастно в любой теме. */
+.app-ui .tutorial-text.is-done::before {
+  content: "\2713  ";
+}
+
+.app-ui .tutorial-text.is-wrong::before {
+  content: "!  ";
+}
+
+.app-ui .tutorial-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+}
+
+.app-ui .tutorial-actions .ui-button {
+  flex: 1 1 0;
+  max-width: 220px;
+}
+
+@media (min-width: 600px) {
+  .app-ui .tutorial-panel {
+    justify-items: center;
+    padding-right: 20px;
+    padding-left: 20px;
+  }
+
+  .app-ui .tutorial-text {
+    max-width: 600px;
+    font-size: 16px;
+  }
+}

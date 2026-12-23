@@ -2,6 +2,7 @@
 import type { Cell, GameView, Move } from '../core/types';
 import { cellKey } from '../core/Board';
 import { lightTheme, type Theme } from './Theme';
+import { edgeArrow, hintPulse } from './hints';
 import {
   APPEAR_MS,
   CONFETTI_MS,
@@ -28,6 +29,12 @@ export interface BoardViewHandlers {
   onCellConfirm(cell: Cell): void;
 }
  
+/** Подсветка клеток для обучения: target — куда ходить, threat — опасная линия соперника. */
+export interface BoardHint {
+  readonly kind: 'target' | 'threat';
+  readonly cells: readonly Cell[];
+}
+
 export interface BoardViewOptions {
   /** true: на сенсорном экране нужен второй тап по той же клетке. */
   confirmTap?: boolean;
@@ -88,6 +95,7 @@ export class BoardView {
   private readonly maxCellSize: number;
  
   private game: GameView | null = null;
+  private hints: readonly BoardHint[] = [];
   private inputEnabled = true;
   private dirty = true;
   private destroyed = false;
@@ -196,11 +204,16 @@ export class BoardView {
     this.resizeCanvas();
   }
  
-  setGame(view: GameView): void {
+  /**
+   * `animate: false` — позиция подготовлена заранее (например, старт урока): символы
+   * появляются сразу, без анимации постановки.
+   */
+  setGame(view: GameView, options: { animate?: boolean } = {}): void {
     this.assertAlive();
     this.game = view;
     this.aimedCell = null;
     this.pendingTap = null;
+    if (options.animate === false) this.synced = false;
     this.syncEffects(view);
     this.dirty = true;
     this.render();
@@ -283,6 +296,7 @@ export class BoardView {
       this.pulse = null;
     }
     if (this.dent) return true;
+    if (this.hints.length > 0) return true;
     if (this.velocity.x !== 0 || this.velocity.y !== 0) return true;
     return (
       this.winStart !== null &&
@@ -342,6 +356,7 @@ export class BoardView {
       this.drawWinLine(this.game.winLine);
       this.drawConfetti();
     }
+    this.drawHints();
     this.drawAim();
     this.kick();
   }
@@ -374,6 +389,29 @@ export class BoardView {
     this.render();
   }
  
+  /** Подсветка для обучения. Пустой список убирает подсветку. */
+  setHints(hints: readonly BoardHint[]): void {
+    this.assertAlive();
+    this.hints = hints;
+    this.dirty = true;
+    this.render();
+  }
+
+  /** Ставит камеру так, чтобы `center` оказалась в центре поля; `cellSize` — размер клетки. */
+  setCamera(center: Cell, cellSize?: number): void {
+    this.assertAlive();
+    if (cellSize !== undefined && Number.isFinite(cellSize)) {
+      this.cellSize = Math.max(this.minCellSize, Math.min(this.maxCellSize, cellSize));
+    }
+    this.offsetX = -center.x * this.cellSize;
+    this.offsetY = -center.y * this.cellSize;
+    this.velocity = { x: 0, y: 0 };
+    this.aimedCell = null;
+    this.pendingTap = null;
+    this.dirty = true;
+    this.render();
+  }
+
   destroy(): void {
     if (this.destroyed) return;
     this.destroyed = true;
@@ -1031,6 +1069,98 @@ export class BoardView {
     if (idle > 80 || speed < INERTIA_MIN_SPEED) {
       this.velocity = { x: 0, y: 0 };
     }
+  }
+
+  private drawHints(): void {
+    if (this.hints.length === 0) return;
+    const { ctx, width, height, cellSize } = this;
+    const accent = this.theme.accent ?? this.theme.win;
+    const danger = this.theme.danger ?? '#E5484D';
+    const pulse = this.effects ? hintPulse(this.frameNow) : 0.5;
+    const radius = cellSize * (0.38 + 0.08 * pulse);
+    const lineWidth = Math.max(2.5, cellSize * 0.07);
+    const visible = (p: Point): boolean =>
+      p.x >= -cellSize && p.x <= width + cellSize && p.y >= -cellSize && p.y <= height + cellSize;
+
+    for (const hint of this.hints) {
+      const color = hint.kind === 'threat' ? danger : accent;
+      const first = hint.cells[0];
+      const last = hint.cells[hint.cells.length - 1];
+      if (hint.kind === 'threat' && first && last && hint.cells.length >= 2) {
+        // Линия угрозы: полупрозрачная широкая полоса через все клетки.
+        const a = this.cellToScreen(first);
+        const b = this.cellToScreen(last);
+        ctx.save();
+        ctx.globalAlpha = 0.25 + 0.12 * pulse;
+        ctx.strokeStyle = danger;
+        ctx.lineWidth = cellSize * 0.5;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y);
+        ctx.lineTo(b.x, b.y);
+        ctx.stroke();
+        ctx.restore();
+      }
+      for (const cell of hint.cells) {
+        const point = this.cellToScreen(cell);
+        if (!visible(point)) continue;
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = lineWidth;
+        if (hint.kind === 'target') {
+          ctx.globalAlpha = 0.16;
+          ctx.fillStyle = color;
+          ctx.beginPath();
+          ctx.arc(point.x, point.y, radius, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 0.7 + 0.3 * pulse;
+        ctx.beginPath();
+        ctx.arc(point.x, point.y, radius, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+    this.drawHintArrow(accent, pulse);
+  }
+
+  /** Если ни одной целевой клетки не видно на экране — стрелка у края в сторону ближайшей. */
+  private drawHintArrow(color: string, pulse: number): void {
+    const { ctx, width, height, cellSize } = this;
+    const targets = this.hints.filter((h) => h.kind === 'target').flatMap((h) => h.cells);
+    if (targets.length === 0) return;
+    const margin = 30;
+    let best: { x: number; y: number; angle: number } | null = null;
+    let bestDistance = Infinity;
+    for (const cell of targets) {
+      const point = this.cellToScreen(cell);
+      const arrow = edgeArrow(point, width, height, margin, cellSize * 0.5);
+      if (arrow === null) return; // хотя бы одна цель видна — стрелка не нужна
+      const distance = Math.hypot(point.x - width / 2, point.y - height / 2);
+      if (distance < bestDistance) {
+        bestDistance = distance;
+        best = arrow;
+      }
+    }
+    if (!best) return;
+    const nudge = this.effects ? 5 * pulse : 0;
+    ctx.save();
+    ctx.translate(best.x, best.y);
+    ctx.rotate(best.angle);
+    ctx.translate(nudge, 0);
+    ctx.fillStyle = color;
+    ctx.strokeStyle = this.theme.background;
+    ctx.lineWidth = 3;
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.moveTo(18, 0);
+    ctx.lineTo(-10, -13);
+    ctx.lineTo(-4, 0);
+    ctx.lineTo(-10, 13);
+    ctx.closePath();
+    ctx.stroke();
+    ctx.fill();
+    ctx.restore();
   }
 
   private drawAim(): void {

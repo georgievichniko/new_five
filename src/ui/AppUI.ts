@@ -23,6 +23,13 @@ export interface AppUIHandlers {
   onUndo(): void;
   onContinue(): void;
   onAgreementAccept?(): void;
+  /** Кнопка «Обучение» в меню. */
+  onTutorial?(): void;
+  onTutorialSkip?(): void;
+  onTutorialRetry?(): void;
+  onTutorialNext?(): void;
+  /** «Назад в меню» с экрана игры (в том числе из обучения). */
+  onBackToMenu?(): void;
 }
 
 export interface AgreementDoc {
@@ -49,6 +56,14 @@ export class AppUI {
   private readonly resultTitle: HTMLElement;
   private readonly soundButton: HTMLButtonElement;
   private readonly themeSelect: HTMLSelectElement;
+  private readonly tutorialPanel: HTMLElement;
+  private readonly tutorialStep: HTMLElement;
+  private readonly tutorialText: HTMLElement;
+  private readonly tutorialRetry: HTMLElement;
+  private readonly tutorialNext: HTMLElement;
+  private tutorialTextKey = '';
+  private tutorialSolved = false;
+  private tutorialWrongTimer: number | null = null;
 
   private activeModal: ModalName | null = null;
   private modalReturnFocus: HTMLElement | null = null;
@@ -92,6 +107,12 @@ export class AppUI {
 
     this.themeSelect =
       this.requireElement<HTMLSelectElement>('[data-action="change-theme"]');
+
+    this.tutorialPanel = this.requireElement<HTMLElement>('[data-tutorial-panel]');
+    this.tutorialStep = this.requireElement<HTMLElement>('[data-tutorial-step]');
+    this.tutorialText = this.requireElement<HTMLElement>('[data-tutorial-text]');
+    this.tutorialRetry = this.requireElement<HTMLElement>('[data-tutorial-retry]');
+    this.tutorialNext = this.requireElement<HTMLElement>('[data-tutorial-next]');
 
     this.applyTranslations();
     this.setTheme('zen');
@@ -177,6 +198,70 @@ export class AppUI {
         you_won: 'X', computer_won: 'O', player_x_won: 'X', player_o_won: 'O',
       };
       badge.dataset.turn = who[key] ?? '';
+    }
+  }
+
+  /** Включает или выключает режим обучения: панель подсказки вместо обычного подвала. */
+  setTutorialMode(on: boolean): void {
+    if (this.destroyed) return;
+    this.root.classList.toggle('is-tutorial', on);
+    this.tutorialPanel.hidden = !on;
+    this.clearTutorialWrongTimer();
+    this.tutorialSolved = false;
+    if (on) {
+      this.statusElement.textContent = this.t('tutorial_title');
+      this.statusElement.classList.remove('is-thinking');
+      const badge = this.root.querySelector<HTMLElement>('[data-turn-badge]');
+      if (badge) badge.dataset.turn = '';
+    }
+  }
+
+  /** Новый урок: номер шага, подсказка, кнопки «Дальше» и «Заново» спрятаны. */
+  setTutorialStep(index: number, count: number, textKey: string): void {
+    if (this.destroyed) return;
+    this.clearTutorialWrongTimer();
+    this.tutorialSolved = false;
+    this.tutorialTextKey = textKey;
+    this.tutorialStep.textContent = this.t('tutorial_step')
+      .replace('{n}', String(index + 1))
+      .replace('{m}', String(count));
+    this.setTutorialText(textKey, null);
+    this.tutorialRetry.hidden = true;
+    this.tutorialNext.hidden = true;
+  }
+
+  /** Игрок нажал не туда: на пару секунд показываем подсказку, потом возвращаем основной текст. */
+  showTutorialWrong(wrongKey: string): void {
+    if (this.destroyed || this.tutorialSolved) return;
+    this.clearTutorialWrongTimer();
+    this.setTutorialText(wrongKey, 'is-wrong');
+    this.tutorialWrongTimer = window.setTimeout(() => {
+      this.tutorialWrongTimer = null;
+      if (!this.tutorialSolved) this.setTutorialText(this.tutorialTextKey, null);
+    }, 2500);
+  }
+
+  /** Урок пройден: показываем итог и кнопки; `nextKey` — подпись кнопки «Дальше». */
+  setTutorialSolved(doneKey: string, nextKey: string): void {
+    if (this.destroyed) return;
+    this.clearTutorialWrongTimer();
+    this.tutorialSolved = true;
+    this.setTutorialText(doneKey, 'is-done');
+    this.tutorialNext.textContent = this.t(nextKey);
+    this.tutorialNext.hidden = false;
+    this.tutorialRetry.hidden = false;
+  }
+
+  private setTutorialText(key: string, mark: 'is-done' | 'is-wrong' | null): void {
+    this.tutorialText.textContent = this.t(key);
+    this.tutorialText.classList.toggle('is-done', mark === 'is-done');
+    this.tutorialText.classList.toggle('is-wrong', mark === 'is-wrong');
+  }
+
+  private clearTutorialWrongTimer(): void {
+    if (this.tutorialWrongTimer !== null) {
+      window.clearTimeout(this.tutorialWrongTimer);
+      this.tutorialWrongTimer = null;
     }
   }
 
@@ -337,6 +422,7 @@ export class AppUI {
     this.root.removeEventListener('keydown', this.handleKeyDown);
 
     this.closeModal(false);
+    this.clearTutorialWrongTimer();
     this.destroyed = true;
   }
 
@@ -392,7 +478,26 @@ export class AppUI {
         break;
 
       case 'back-to-menu':
+        this.handlers.onBackToMenu?.();
         this.showScreen('menu');
+        break;
+
+      case 'open-tutorial':
+        this.closeModal(false);
+        this.showScreen('game');
+        this.handlers.onTutorial?.();
+        break;
+
+      case 'tutorial-skip':
+        this.handlers.onTutorialSkip?.();
+        break;
+
+      case 'tutorial-retry':
+        this.handlers.onTutorialRetry?.();
+        break;
+
+      case 'tutorial-next':
+        this.handlers.onTutorialNext?.();
         break;
 
       case 'agreement-accept':
