@@ -2,6 +2,13 @@ import { GameState } from './core';
 import { AiRunner, createBrowserWorker } from './game/aiRunner';
 import { TurnController, type GameMode } from './game/TurnController';
 import { SAVE_KEY, parseSave, restoreInto, serializeGame } from './game/save';
+import {
+  LESSONS,
+  TutorialController,
+  isTutorialDone,
+  markTutorialDone,
+  shouldAutoStartTutorial,
+} from './game/tutorial';
 import ru from './i18n/ru.json';
 import en from './i18n/en.json';
 import type { Platform } from './platform';
@@ -44,6 +51,10 @@ try {
   if (store.get('five.mode') === 'local') mode = 'local';
 } catch { /* хранилище может быть недоступно */ }
 let board: BoardView | null = null;
+/** Идёт обучение: у него своя партия, обычная партия на доску не выводится. */
+let tutorial: TutorialController | null = null;
+/** Куда вернуться после обучения: в меню или сразу начать игру. */
+let tutorialAfter: 'menu' | 'game' = 'menu';
 // Присваивается один раз ниже, после создания зависимостей; функции выше обращаются к нему позже.
 // eslint-disable-next-line prefer-const
 let ui: AppUI;
@@ -112,6 +123,12 @@ const turns = new TurnController(game, {
   now: () => performance.now(),
   onChange: () => {
     const count = game.moves().length;
+    if (tutorial) {
+      // Во время обучения обычную партию только сохраняем, на экран не выводим.
+      knownMoveCount = count;
+      writeSave();
+      return;
+    }
     if (count > knownMoveCount) {
       buzz(count % 2 === 1 ? 12 : 8);
       sound.play('place');
@@ -123,10 +140,12 @@ const turns = new TurnController(game, {
     refreshStatus();
   },
   onThinking: (on) => {
+    if (tutorial) return;
     board?.setInputEnabled(!on && game.status === 'playing');
     refreshStatus();
   },
   onEnd: (winner) => {
+    if (tutorial) return;
     platform.lifecycle.gameplayStop();
     board?.setInputEnabled(false);
     const local = turns.mode === 'local';
@@ -149,7 +168,11 @@ const turns = new TurnController(game, {
 function ensureBoard(): void {
   if (board) return;
   const canvas = appRoot.querySelector<HTMLCanvasElement>('[data-board]') as HTMLCanvasElement;
-  board = new BoardView(canvas, { onCellConfirm: (c) => turns.humanMove(c.x, c.y) }, { confirmTap: false, theme: boardTheme() });
+  board = new BoardView(
+    canvas,
+    { onCellConfirm: (c) => (tutorial ? tutorial.humanMove(c.x, c.y) : turns.humanMove(c.x, c.y)) },
+    { confirmTap: false, theme: boardTheme() },
+  );
 }
 
 function beginGame(): void {
@@ -242,13 +265,94 @@ function undoMove(): void {
   });
 }
 
+/** Пауза перед ответом соперника в обучении, мс. */
+const TUTORIAL_REPLY_DELAY_MS = 700;
+
+/** Запуск обучения. `after` — что делать по окончании: вернуться в меню или начать игру. */
+function startTutorial(after: 'menu' | 'game'): void {
+  ensureBoard();
+  endTutorial();
+  tutorialAfter = after;
+  const tc: TutorialController = new TutorialController(LESSONS, {
+    setTimer: (fn, ms) => window.setTimeout(fn, ms),
+    clearTimer: (h) => window.clearTimeout(h as number),
+    replyDelayMs: () => TUTORIAL_REPLY_DELAY_MS,
+    onChange: (reason) => {
+      // Подготовленную позицию показываем сразу, ходы — с анимацией.
+      board?.setGame(tc.game, { animate: reason !== 'load' });
+      if (reason !== 'load') {
+        buzz(reason === 'move' ? 12 : 8);
+        sound.play('place');
+      }
+    },
+    onLesson: (index, lesson) => {
+      board?.setCamera(lesson.camera.center, lesson.camera.cellSize);
+      board?.setHints(tc.hints);
+      board?.setInputEnabled(true);
+      ui.setTutorialStep(index, tc.count, lesson.textKey);
+    },
+    onWrongMove: () => {
+      ui.showTutorialWrong(tc.lesson.wrongKey);
+      buzz(10);
+    },
+    onSolved: (index, lesson) => {
+      board?.setHints([]);
+      if (lesson.goal === 'win') {
+        sound.play('win');
+        buzz([20, 40, 20, 40, 60]);
+      }
+      const last = index === tc.count - 1;
+      const nextKey = !last ? 'tutorial_next' : tutorialAfter === 'game' ? 'tutorial_finish_play' : 'tutorial_finish';
+      ui.setTutorialSolved(lesson.doneKey, nextKey);
+    },
+    onFinish: ({ skipped }) => finishTutorial(skipped ? 'skip' : 'done'),
+  });
+  tutorial = tc;
+  ui.setTutorialMode(true);
+  platform.lifecycle.gameplayStart();
+  tc.start();
+}
+
+/** Гасит обучение без перехода куда-либо. */
+function endTutorial(): void {
+  if (!tutorial) return;
+  const tc = tutorial;
+  tutorial = null;
+  tc.destroy();
+  board?.setHints([]);
+  ui.setTutorialMode(false);
+  platform.lifecycle.gameplayStop();
+}
+
+/** done — все уроки пройдены, skip — «Пропустить», abandon — ушли в меню, не закончив. */
+function finishTutorial(how: 'done' | 'skip' | 'abandon'): void {
+  if (!tutorial) return;
+  endTutorial();
+  if (how !== 'abandon') markTutorialDone(store);
+  board?.setGame(game, { animate: false });
+  board?.resetCamera();
+  if (how === 'abandon') return; // экран меню покажет сам интерфейс
+  if (tutorialAfter === 'game') startGame();
+  else ui.showScreen('menu');
+}
+
 ui = new AppUI(
   appRoot,
   {
     onPlay: () => {
       ensureBoard();
+      // Новичкам первым делом показываем обучение (если нет сохранённой партии).
+      if (shouldAutoStartTutorial(isTutorialDone(store), parseSave(readSave()) !== null)) {
+        startTutorial('game');
+        return;
+      }
       startGame();
     },
+    onTutorial: () => startTutorial('menu'),
+    onTutorialSkip: () => tutorial?.skip(),
+    onTutorialRetry: () => tutorial?.retry(),
+    onTutorialNext: () => tutorial?.next(),
+    onBackToMenu: () => finishTutorial('abandon'),
     onContinue: () => {
       ensureBoard();
       if (!continueGame()) startGame();

@@ -142,7 +142,7 @@ function makeController(lessons: readonly Lesson[] = LESSONS) {
       (h as { live: boolean }).live = false;
     },
     replyDelayMs: () => 500,
-    onChange: () => log.push('change'),
+    onChange: (reason) => log.push(`change:${reason}`),
     onLesson: (i) => log.push(`lesson:${i}`),
     onWrongMove: (cell) => wrong.push(cell),
     onSolved: (i) => log.push(`solved:${i}`),
@@ -185,6 +185,14 @@ describe('TutorialController', () => {
     expect(wrong).toEqual([{ x: 5, y: 5 }]);
     expect(tc.game.moves()).toHaveLength(0);
     expect(tc.phase).toBe('playing');
+  });
+
+  it('причина изменения позиции: load, move, reply', () => {
+    const { tc, advance, log } = makeController();
+    tc.start();
+    tc.humanMove(0, 0);
+    advance(500);
+    expect(log.filter((e) => e.startsWith('change:'))).toEqual(['change:load', 'change:move', 'change:reply']);
   });
 
   it('урок «ходи»: ответ соперника приходит после паузы, ввод в это время закрыт', () => {
