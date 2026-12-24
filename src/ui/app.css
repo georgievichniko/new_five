@@ -1,4 +1,11 @@
 
+/* Без этого браузер добавляет по 8px вокруг игры: белая рамка и лишняя прокрутка. */
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
 .app-ui {
   --bg: #070b18;
   --grid: #26314a;
@@ -541,9 +548,17 @@
   justify-content: center;
 }
 
+.app-ui .tutorial-actions {
+  justify-self: center;
+  width: min(100%, 560px);
+}
+
+/* Кнопка делит ширину поровну, но не сжимается уже своей подписи. */
 .app-ui .tutorial-actions .ui-button {
   flex: 1 1 0;
+  min-width: max-content;
   max-width: 220px;
+  padding-inline: 10px;
 }
 
 @media (min-width: 600px) {

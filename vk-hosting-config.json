@@ -1,6 +1,6 @@
 {
   "static_path": "dist",
-  "app_id": 54853874,
+  "app_id": 54994344,
   "endpoints": {
     "mobile": "index.html",
     "web": "index.html",
