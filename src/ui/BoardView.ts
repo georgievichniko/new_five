@@ -1075,6 +1075,7 @@ export class BoardView {
     if (this.hints.length === 0) return;
     const { ctx, width, height, cellSize } = this;
     const accent = this.theme.accent ?? this.theme.win;
+    const target = '#1F9D55'; // читается на всех трёх темах и не похож на фигуры
     const danger = this.theme.danger ?? '#E5484D';
     const pulse = this.effects ? hintPulse(this.frameNow) : 0.5;
     const radius = cellSize * (0.38 + 0.08 * pulse);
@@ -1105,23 +1106,31 @@ export class BoardView {
         const point = this.cellToScreen(cell);
         if (!visible(point)) continue;
         ctx.save();
-        ctx.strokeStyle = color;
         ctx.lineWidth = lineWidth;
         if (hint.kind === 'target') {
-          ctx.globalAlpha = 0.16;
-          ctx.fillStyle = color;
+          // Зелёная пунктирная рамка с точкой: красное кольцо было неотличимо от нолика.
+          const half = cellSize * (0.4 + 0.05 * pulse);
+          ctx.strokeStyle = target;
+          ctx.fillStyle = target;
+          ctx.globalAlpha = 0.18;
+          ctx.fillRect(point.x - half, point.y - half, half * 2, half * 2);
+          ctx.globalAlpha = 0.75 + 0.25 * pulse;
+          ctx.setLineDash([half * 0.5, half * 0.3]);
+          ctx.strokeRect(point.x - half, point.y - half, half * 2, half * 2);
+          ctx.beginPath();
+          ctx.arc(point.x, point.y, cellSize * 0.09, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          ctx.strokeStyle = color;
+          ctx.globalAlpha = 0.7 + 0.3 * pulse;
           ctx.beginPath();
           ctx.arc(point.x, point.y, radius, 0, Math.PI * 2);
-          ctx.fill();
+          ctx.stroke();
         }
-        ctx.globalAlpha = 0.7 + 0.3 * pulse;
-        ctx.beginPath();
-        ctx.arc(point.x, point.y, radius, 0, Math.PI * 2);
-        ctx.stroke();
         ctx.restore();
       }
     }
-    this.drawHintArrow(accent, pulse);
+    this.drawHintArrow(target, pulse);
   }
 
   /** Если ни одной целевой клетки не видно на экране — стрелка у края в сторону ближайшей. */

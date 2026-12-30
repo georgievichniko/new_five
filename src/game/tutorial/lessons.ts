@@ -56,29 +56,36 @@ export const LESSONS: readonly Lesson[] = [
     doneKey: 'tut_place_done',
   },
   {
-    // 2. Собери пять: у X четыре подряд, пятёрку закрывает любой из двух концов.
+    // 2. Собери пять: позиция из настоящей партии. Диагональ X спрятана среди фигур,
+    // другой конец закрыт ноликом, поэтому выигрывающий ход один.
     id: 'five',
-    setup: [c(-2, 0), c(-3, 3), c(-1, 0), c(1, 3), c(0, 0), c(4, -3), c(1, 0), c(-1, -3)],
-    camera: { center: c(0, 0), cellSize: 48 },
-    hints: [{ kind: 'target', cells: [c(-3, 0), c(2, 0)] }],
-    allowed: [c(-3, 0), c(2, 0)],
+    setup: [
+      c(0, 0), c(0, 2), c(1, 1), c(0, 3), c(2, 2), c(3, 4), c(3, 3),
+      c(4, 4), c(1, 3), c(-1, 5), c(0, 4), c(5, 5), c(2, 4), c(0, 6),
+    ],
+    camera: { center: c(2, 2), cellSize: 40 },
+    hints: [{ kind: 'target', cells: [c(-1, -1)] }],
+    allowed: [c(-1, -1)],
     goal: 'win',
     textKey: 'tut_five_text',
     wrongKey: 'tut_five_wrong',
     doneKey: 'tut_five_done',
   },
   {
-    // 3. Закрой угрозу: у O четыре подряд, слева уже стоит X, единственный блок — справа.
+    // 3. Закрой угрозу: у O четыре по диагонали посреди партии, один конец уже закрыт.
     id: 'block',
-    setup: [c(-1, 1), c(0, 1), c(2, -2), c(1, 1), c(-3, -1), c(2, 1), c(5, 4), c(3, 1)],
-    camera: { center: c(1, 1), cellSize: 48 },
-    hints: [
-      { kind: 'threat', cells: [c(0, 1), c(1, 1), c(2, 1), c(3, 1)] },
-      { kind: 'target', cells: [c(4, 1)] },
+    setup: [
+      c(-1, 1), c(0, 0), c(1, 0), c(1, -1), c(2, 0), c(2, -2),
+      c(0, -1), c(3, -3), c(3, -1), c(2, 1), c(0, 1), c(-1, -1),
     ],
-    allowed: [c(4, 1)],
+    camera: { center: c(1, -1), cellSize: 44 },
+    hints: [
+      { kind: 'threat', cells: [c(0, 0), c(1, -1), c(2, -2), c(3, -3)] },
+      { kind: 'target', cells: [c(4, -4)] },
+    ],
+    allowed: [c(4, -4)],
     goal: 'move',
-    reply: c(1, 3),
+    reply: c(-1, 0),
     textKey: 'tut_block_text',
     wrongKey: 'tut_block_wrong',
     doneKey: 'tut_block_done',
